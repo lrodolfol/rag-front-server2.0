@@ -21,13 +21,13 @@ import {
   SNACKBAR_CLOSE_LABEL,
 } from '../business-registration-content';
 import { BusinessRegistrationFailure } from '../models/business-registration-failure';
-import { BusinessRegistrationInput } from '../models/business-registration-input';
+import { BusinessFormInput } from '../../business-form/models/business-form-input';
 import { BusinessRegistrationStatus } from '../models/business-registration-status';
 import {
   failureMessage,
   mapBusinessRegistrationError,
 } from '../services/business-registration-error.mapper';
-import { toRegisterBusinessRequestDto } from '../services/business-registration-input.mapper';
+import { toBusinessRequestDto } from '../../business-form/services/business-form-input.mapper';
 
 type SubmitOutcome = { readonly kind: 'succeeded' } | BusinessRegistrationFailure;
 
@@ -80,7 +80,7 @@ export class BusinessRegistrationStore {
     ).subscribe((result) => this.applyCheck(result));
   }
 
-  submit(input: BusinessRegistrationInput): void {
+  submit(input: BusinessFormInput): void {
     const clientId = this.startRequest(SUBMIT_ALLOWED);
     if (clientId === null) {
       return;
@@ -88,7 +88,7 @@ export class BusinessRegistrationStore {
     this.failureMessageState.set(null);
     this.statusState.set('submitting');
     this.guard(
-      this.api.registerBusiness(clientId, toRegisterBusinessRequestDto(input)).pipe(
+      this.api.registerBusiness(clientId, toBusinessRequestDto(input)).pipe(
         map((response: unknown) => (isRejected(response) ? GENERIC_FAILURE : SUCCEEDED)),
         timeout(BUSINESS_REGISTRATION_TIMEOUT_MS),
         catchError((error: unknown) => of(mapBusinessRegistrationError(error))),

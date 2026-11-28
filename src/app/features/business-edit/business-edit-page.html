@@ -1,0 +1,44 @@
+<app-site-header [navigationItems]="navigationItems">
+  <button mat-button type="button" (click)="signOut()">
+    <mat-icon svgIcon="logout" aria-hidden="true" />
+    {{ signOutLabel }}
+  </button>
+</app-site-header>
+<main class="edit">
+  <div class="container">
+    @if (store.showForm() && store.initialValue(); as initialValue) {
+      <app-business-edit-form
+        [initialValue]="initialValue"
+        [submitting]="store.isSubmitting()"
+        [failureMessage]="store.failureMessage()"
+        (submitted)="store.submit($event)"
+        (back)="goToDashboard()"
+      >
+        <ng-container *ngTemplateOutlet="titles" />
+      </app-business-edit-form>
+    } @else {
+      <ng-container *ngTemplateOutlet="titles" />
+      @switch (store.status()) {
+        @case ('loading') {
+          <div class="loading" role="status">
+            <mat-progress-spinner mode="indeterminate" diameter="40" aria-hidden="true" />
+            <span class="visually-hidden">{{ loadingText }}</span>
+          </div>
+        }
+        @case ('load-failed') {
+          <div class="failure" role="alert">
+            <p>{{ loadErrorText }}</p>
+            <button mat-stroked-button type="button" (click)="retry()">{{ retryLabel }}</button>
+          </div>
+        }
+      }
+    }
+  </div>
+</main>
+
+<ng-template #titles>
+  <div class="titles">
+    <h1>{{ heading }}</h1>
+    <p class="subtitle">{{ subheading }}</p>
+  </div>
+</ng-template>

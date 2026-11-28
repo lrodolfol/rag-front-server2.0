@@ -8,10 +8,7 @@ import { Title } from '@angular/platform-browser';
 import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
-import {
-  AUTH_SESSION_STORAGE_KEY,
-  AuthSessionService,
-} from './core/auth/auth-session.service';
+import { AUTH_SESSION_STORAGE_KEY, AuthSessionService } from './core/auth/auth-session.service';
 import { API_BASE_URL } from './core/config/api-base-url.token';
 import { AUTH_API_URL } from './core/config/auth-api-url.token';
 import { CHAT_API_URL } from './core/config/chat-api-url.token';
@@ -21,12 +18,12 @@ describe('app routes', () => {
 
   // Pré-carrega os chunks lazy para que o primeiro teste não estoure o timeout em execução a frio.
   beforeAll(async () => {
-    await import('./features/coming-soon/coming-soon-page');
     await import('./features/chatbot/chatbot-page');
     await import('./features/register/register-page');
     await import('./features/login/login-page');
     await import('./features/dashboard/dashboard-page');
     await import('./features/business-registration/business-registration-page');
+    await import('./features/business-edit/business-edit-page');
   }, 30000);
 
   beforeEach(async () => {
@@ -91,7 +88,9 @@ describe('app routes', () => {
         await harness.navigateByUrl('/dashboard');
         expect(currentUrl()).toBe('/login');
         expect(routeTag()).toBe('app-login-page');
-        expect((harness.fixture.nativeElement as HTMLElement).querySelector('app-dashboard-page')).toBeNull();
+        expect(
+          (harness.fixture.nativeElement as HTMLElement).querySelector('app-dashboard-page'),
+        ).toBeNull();
         expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
       });
     }
@@ -103,25 +102,144 @@ describe('app routes', () => {
       expect(TestBed.inject(Title).getTitle()).toBe('Meus negócios — AchaLocal');
     });
 
-    const comingSoon: readonly [string, string, string][] = [
-      ['/editar-negocio', 'Edição de negócio', 'Edição de negócio — em breve'],
-      ['/excluir-negocio', 'Exclusão de negócio', 'Exclusão de negócio — em breve'],
-    ];
-    for (const [url, featureName, title] of comingSoon) {
-      it(`should render the coming soon page at ${url} with a valid session`, async () => {
-        saveValidSession();
-        await harness.navigateByUrl(url);
-        expect(routeTag()).toBe('app-coming-soon-page');
-        expect(harness.routeNativeElement?.textContent).toContain(featureName);
-        expect(TestBed.inject(Title).getTitle()).toBe(title);
-      });
+    it('should redirect /excluir-negocio to /dashboard with a valid session', async () => {
+      saveValidSession();
+      await harness.navigateByUrl('/excluir-negocio');
+      expect(currentUrl()).toBe('/dashboard');
+      expect(routeTag()).toBe('app-dashboard-page');
+    });
 
-      it(`should send ${url} to /login without a session`, async () => {
-        await harness.navigateByUrl(url);
+    it('should send /excluir-negocio to /login without a session', async () => {
+      await harness.navigateByUrl('/excluir-negocio');
+      expect(currentUrl()).toBe('/login');
+      expect(routeTag()).toBe('app-login-page');
+    });
+  });
+
+  describe('business edit (/dashboard/edit)', () => {
+    const deniedSessions: readonly [string, string | null][] = [
+      ['without a session', null],
+      [
+        'with an expired session',
+        JSON.stringify({
+          accessToken: 't',
+          tokenType: 'Bearer',
+          expiresAt: '2000-01-01T00:00:00Z',
+          clientId: 42,
+        }),
+      ],
+      ['with a malformed session', '{não é json'],
+    ];
+
+    for (const [label, stored] of deniedSessions) {
+      it(`should send /dashboard/edit to /login ${label}`, async () => {
+        if (stored !== null) {
+          sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, stored);
+        }
+        await harness.navigateByUrl('/dashboard/edit');
         expect(currentUrl()).toBe('/login');
         expect(routeTag()).toBe('app-login-page');
+        expect(
+          (harness.fixture.nativeElement as HTMLElement).querySelector('app-business-edit-page'),
+        ).toBeNull();
+        expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
       });
     }
+
+    it('should open the edit page with a valid session and set the title', async () => {
+      saveValidSession();
+      await harness.navigateByUrl('/dashboard/edit');
+      expect(routeTag()).toBe('app-business-edit-page');
+      expect(routeHeading()).toBe('Editar negócio');
+      expect(TestBed.inject(Title).getTitle()).toBe('Editar negócio — AchaLocal');
+    });
+
+    it('should redirect /editar-negocio to /dashboard/edit', async () => {
+      saveValidSession();
+      await harness.navigateByUrl('/editar-negocio');
+      expect(currentUrl()).toBe('/dashboard/edit');
+      expect(routeTag()).toBe('app-business-edit-page');
+    });
+
+    it('should send /editar-negocio to /login without a session', async () => {
+      await harness.navigateByUrl('/editar-negocio');
+      expect(currentUrl()).toBe('/login');
+      expect(routeTag()).toBe('app-login-page');
+    });
+  });
+
+  describe('guest-only routes (/login, /register) with a valid session', () => {
+    const guestOnly: readonly [string, string][] = [
+      ['/login', 'app-login-page'],
+      ['/register', 'app-register-page'],
+    ];
+
+    for (const [path, tag] of guestOnly) {
+      it(`should send ${path} to /dashboard with a valid session (FR-001–003)`, async () => {
+        saveValidSession();
+        await harness.navigateByUrl(path);
+        expect(currentUrl()).toBe('/dashboard');
+        expect(routeTag()).toBe('app-dashboard-page');
+        expect((harness.fixture.nativeElement as HTMLElement).querySelector(tag)).toBeNull();
+      });
+    }
+
+    it('should not reopen the form with the back button after the redirect (FR-006)', async () => {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      await harness.navigateByUrl('/chatbot');
+      saveValidSession();
+      await harness.navigateByUrl('/login');
+      expect(currentUrl()).toBe('/dashboard');
+
+      (TestBed.inject(Location) as SpyLocation).back();
+      await new Promise((resolve) => setTimeout(resolve));
+      await harness.fixture.whenStable();
+      expect(currentUrl()).toBe('/chatbot');
+      expect(
+        (harness.fixture.nativeElement as HTMLElement).querySelector('app-login-page'),
+      ).toBeNull();
+    });
+  });
+
+  describe('guest-only routes (/login, /register) without an active session', () => {
+    const deniedSessions: readonly [string, string | null][] = [
+      ['without a session', null],
+      [
+        'with an expired session',
+        JSON.stringify({
+          accessToken: 't',
+          tokenType: 'Bearer',
+          expiresAt: '2000-01-01T00:00:00Z',
+          clientId: 42,
+        }),
+      ],
+      ['with a malformed session', '{não é json'],
+    ];
+    const guestOnly: readonly [string, string][] = [
+      ['/login', 'app-login-page'],
+      ['/register', 'app-register-page'],
+    ];
+
+    for (const [label, stored] of deniedSessions) {
+      for (const [path, tag] of guestOnly) {
+        it(`should open ${path} ${label} (FR-004)`, async () => {
+          if (stored !== null) {
+            sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, stored);
+          }
+          await harness.navigateByUrl(path);
+          expect(currentUrl()).toBe(path);
+          expect(routeTag()).toBe(tag);
+          expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
+        });
+      }
+    }
+
+    it('should not loop between /login and /dashboard with an expired session (SC-003)', async () => {
+      sessionStorage.setItem(AUTH_SESSION_STORAGE_KEY, deniedSessions[1][1] as string);
+      await harness.navigateByUrl('/dashboard');
+      expect(currentUrl()).toBe('/login');
+      expect(routeTag()).toBe('app-login-page');
+    });
   });
 
   describe('critical flow: login → dashboard → sign out (FR-017, SC-004)', () => {
@@ -155,7 +273,9 @@ describe('app routes', () => {
       location.back();
       await settleNavigation();
       expect(currentUrl()).toBe('/login');
-      expect((harness.fixture.nativeElement as HTMLElement).querySelector('app-dashboard-page')).toBeNull();
+      expect(
+        (harness.fixture.nativeElement as HTMLElement).querySelector('app-dashboard-page'),
+      ).toBeNull();
 
       await harness.navigateByUrl('/dashboard');
       expect(currentUrl()).toBe('/login');
@@ -292,7 +412,6 @@ describe('app routes', () => {
       await harness.fixture.whenStable();
       expect(TestBed.inject(Router).url).toBe('/chatbot');
       expect(harness.routeNativeElement?.querySelector('app-chat-window')).not.toBeNull();
-      expect(harness.routeNativeElement?.querySelector('app-coming-soon-page')).toBeNull();
     });
   }
 });

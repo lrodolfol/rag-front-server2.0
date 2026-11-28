@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -16,9 +16,17 @@ import { Business } from '../../../core/business/business';
 })
 export class BusinessCard {
   readonly business = input.required<Business>();
+  /** Lixeira: a página abre a confirmação de exclusão (não navega). */
+  readonly deleteRequested = output<void>();
+
+  private readonly deleteButton = viewChild.required(MatIconButton);
 
   protected readonly editLabel = EDIT_LABEL;
   protected readonly deleteAriaLabel = DELETE_ARIA_LABEL;
   protected readonly editLink = toRouterLink(AppPaths.editBusiness);
-  protected readonly deleteLink = toRouterLink(AppPaths.deleteBusiness);
+
+  /** Foco de volta na lixeira ao fechar o diálogo com o cartão ainda exibido (FR-016). */
+  focusDeleteAction(): void {
+    this.deleteButton().focus('program');
+  }
 }

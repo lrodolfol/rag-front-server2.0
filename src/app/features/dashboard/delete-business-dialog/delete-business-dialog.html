@@ -1,0 +1,31 @@
+<h2 mat-dialog-title class="title" [id]="titleId">{{ title }}</h2>
+<mat-dialog-content [attr.aria-busy]="isDeleting()">
+  <p class="warning">{{ warning }}</p>
+  @if (isDeleting()) {
+    <span class="visually-hidden">{{ inProgressText }}</span>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <!-- Desabilitado em `deleting`: sem a marca, o CDK foca o próprio diálogo (sem aviso no console). -->
+  <button
+    mat-button
+    type="button"
+    [attr.cdkFocusInitial]="isDeleting() ? null : ''"
+    [disabled]="isDeleting()"
+    (click)="cancel()"
+  >
+    {{ cancelLabel }}
+  </button>
+  <button
+    mat-flat-button
+    type="button"
+    class="confirm"
+    [disabled]="isDeleting()"
+    (click)="confirm()"
+  >
+    @if (isDeleting()) {
+      <mat-progress-spinner mode="indeterminate" diameter="20" aria-hidden="true" />
+    }
+    {{ confirmLabel }}
+  </button>
+</mat-dialog-actions>

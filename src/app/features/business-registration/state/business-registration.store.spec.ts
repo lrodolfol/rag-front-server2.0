@@ -8,7 +8,7 @@ import { AuthSessionService } from '../../../core/auth/auth-session.service';
 import { API_BASE_URL } from '../../../core/config/api-base-url.token';
 import { FeedbackSnackbarService } from '../../../core/feedback/feedback-snackbar.service';
 import { BUSINESS_REGISTRATION_TIMEOUT_MS } from '../business-registration-content';
-import { BusinessRegistrationInput } from '../models/business-registration-input';
+import { BusinessFormInput } from '../../business-form/models/business-form-input';
 import { BusinessRegistrationStore } from './business-registration.store';
 
 const BASE_URL = 'http://api.test/api/v1';
@@ -28,7 +28,7 @@ const FOUND_BODY = {
 };
 const NO_BUSINESS_BODY = { ...FOUND_BODY, data: { client: { id: 42 }, business: null } };
 const CREATED_BODY = { ...FOUND_BODY, statusCode: 201, message: 'Criado.' };
-const INPUT: BusinessRegistrationInput = {
+const INPUT: BusinessFormInput = {
   name: 'pet_amigo',
   description: null,
   details: 'O Pet Amigo oferece banho e tosa, produtos para cães e gatos.',

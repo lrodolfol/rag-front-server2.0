@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+}
+
+// Espaço extra no fim: o último campo nunca fica coberto pela barra fixa.
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.back {
+  align-self: flex-start;
+}
+
+.failure {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--app-color-error-bg);
+  color: var(--app-color-error-text);
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  background: var(--app-color-surface);
+}
+
+.submit {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 600px) {
+  .submit {
+    flex: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { BusinessCard } from './business-card';
 
 describe('BusinessCard', () => {
@@ -34,20 +34,45 @@ describe('BusinessCard', () => {
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('should link "Editar" to /editar-negocio', async () => {
+  it('should link "Editar" to /dashboard/edit', async () => {
     await render('Padaria');
     const edit = Array.from(element.querySelectorAll('a')).find(
       (link) => link.textContent?.trim() === 'Editar',
     );
-    expect(edit?.getAttribute('href')).toBe('/editar-negocio');
+    expect(edit?.getAttribute('href')).toBe('/dashboard/edit');
     expect(edit?.querySelector('mat-icon[data-mat-icon-name="edit"]')).not.toBeNull();
   });
 
-  it('should link the delete icon button to /excluir-negocio with an accessible label', async () => {
+  function deleteButton(): HTMLButtonElement | null {
+    return element.querySelector<HTMLButtonElement>('button[aria-label="Excluir negócio"]');
+  }
+
+  it('should render the delete action as a dialog button with an accessible label', async () => {
     await render('Padaria');
-    const remove = element.querySelector<HTMLAnchorElement>('a[aria-label="Excluir negócio"]');
-    expect(remove?.getAttribute('href')).toBe('/excluir-negocio');
+    const remove = deleteButton();
+    expect(remove?.getAttribute('type')).toBe('button');
+    expect(remove?.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(remove?.hasAttribute('href')).toBe(false);
     expect(remove?.querySelector('mat-icon[data-mat-icon-name="delete"]')).not.toBeNull();
+  });
+
+  it('should emit deleteRequested once on click without navigating', async () => {
+    await render('Padaria');
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigateByUrl');
+    const emitted = vi.fn();
+    fixture.componentInstance.deleteRequested.subscribe(emitted);
+
+    deleteButton()?.click();
+
+    expect(emitted).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('should focus the delete button on focusDeleteAction()', async () => {
+    await render('Padaria');
+    fixture.componentInstance.focusDeleteAction();
+    expect(document.activeElement).toBe(deleteButton());
   });
 
   it('should keep a very long name on one line with ellipsis', async () => {

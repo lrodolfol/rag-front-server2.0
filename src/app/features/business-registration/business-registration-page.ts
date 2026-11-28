@@ -8,12 +8,12 @@ import { AuthRedirectService } from '../../core/auth/auth-redirect.service';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { SiteHeader } from '../../core/layout/site-header/site-header';
 import { AppPaths, toRouterLink } from '../../core/routing/app-paths';
+import { PAGE_SUBHEADING } from '../business-form/business-form-content';
 import { DASHBOARD_NAVIGATION_ITEMS, SIGN_OUT_LABEL } from '../dashboard/dashboard-content';
 import {
   CHECK_ERROR_TEXT,
   CHECKING_TEXT,
   PAGE_HEADING,
-  PAGE_SUBHEADING,
   RETRY_LABEL,
 } from './business-registration-content';
 import { BusinessRegistrationForm } from './business-registration-form/business-registration-form';

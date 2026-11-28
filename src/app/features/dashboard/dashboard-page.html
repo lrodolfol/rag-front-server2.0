@@ -29,7 +29,7 @@
         }
         @case ('loaded') {
           @if (store.business(); as business) {
-            <app-business-card [business]="business" />
+            <app-business-card [business]="business" (deleteRequested)="store.requestDeletion()" />
           }
         }
         @case ('empty') {
@@ -38,7 +38,7 @@
         @case ('failed') {
           <div class="failure" role="alert">
             <p>{{ loadErrorText }}</p>
-            <button mat-stroked-button type="button" (click)="retry()">{{ retryLabel }}</button>
+            <button #retryButton mat-stroked-button type="button" (click)="retry()">{{ retryLabel }}</button>
           </div>
         }
       }

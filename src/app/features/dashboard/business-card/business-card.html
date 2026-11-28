@@ -9,9 +9,16 @@
         <mat-icon svgIcon="edit" aria-hidden="true" />
         {{ editLabel }}
       </a>
-      <a mat-icon-button class="delete" [routerLink]="deleteLink" [attr.aria-label]="deleteAriaLabel">
+      <button
+        mat-icon-button
+        type="button"
+        class="delete"
+        [attr.aria-label]="deleteAriaLabel"
+        aria-haspopup="dialog"
+        (click)="deleteRequested.emit()"
+      >
         <mat-icon svgIcon="delete" aria-hidden="true" />
-      </a>
+      </button>
     </div>
   </div>
 </mat-card>
