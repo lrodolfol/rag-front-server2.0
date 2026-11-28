@@ -1,11 +1,13 @@
+import { InteractivityChecker } from '@angular/cdk/a11y';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   HttpTestingController,
   provideHttpClientTesting,
   TestRequest,
 } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -42,6 +44,14 @@ const SERVICE_MESSAGE = 'Mensagem técnica do serviço';
 @Component({ template: '<p>stub</p>' })
 class Stub {}
 
+/** jsdom não faz layout: sem isto o focus trap do diálogo considera todo elemento invisível. */
+@Injectable()
+class LayoutlessInteractivityChecker extends InteractivityChecker {
+  override isVisible(): boolean {
+    return true;
+  }
+}
+
 describe('DashboardPage', () => {
   let harness: RouterTestingHarness;
   let element: HTMLElement;
@@ -64,6 +74,9 @@ describe('DashboardPage', () => {
         provideHttpClientTesting(),
         { provide: API_BASE_URL, useValue: BASE_URL },
         { provide: AUTH_API_URL, useValue: `${BASE_URL}/auth` },
+        // Diálogo e snackbar fecham na hora, sem esperar o fim das animações (jsdom não as executa).
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        { provide: InteractivityChecker, useClass: LayoutlessInteractivityChecker },
       ],
     });
     TestBed.inject(AuthSessionService).save(VALID_SESSION);
@@ -328,6 +341,204 @@ describe('DashboardPage', () => {
     it('should show the chatbot card with the business loaded', async () => {
       await respond(await open(), FOUND_BODY);
       expectChatbotCard();
+    });
+  });
+
+  describe('business deletion', () => {
+    const DELETED_BODY = {
+      statusCode: 200,
+      success: true,
+      message: 'Negócio removido com sucesso.',
+      data: null,
+      error: null,
+    };
+    const SUCCESS = 'Negócio removido com sucesso.';
+    const FAILURE = 'Não foi possível remover o negócio agora. Tente novamente em instantes.';
+
+    function overlay(): HTMLElement {
+      return document.querySelector('.cdk-overlay-container') as HTMLElement;
+    }
+
+    function dialog(): HTMLElement | null {
+      return document.querySelector('mat-dialog-container');
+    }
+
+    function dialogButton(text: string): HTMLButtonElement | undefined {
+      return Array.from(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(
+        (candidate) => candidate.textContent?.trim() === text,
+      );
+    }
+
+    function trash(): HTMLButtonElement | null {
+      return element.querySelector<HTMLButtonElement>('button[aria-label="Excluir negócio"]');
+    }
+
+    function snackbarText(): string | undefined {
+      return document.querySelector('[matSnackBarLabel]')?.textContent?.trim();
+    }
+
+    function snackbarAction(): string | undefined {
+      return document.querySelector('[matSnackBarActions] button')?.textContent?.trim();
+    }
+
+    function expectDelete(): TestRequest {
+      return httpTesting.expectOne({ method: 'DELETE', url: BUSINESS_URL });
+    }
+
+    function expectGet(): TestRequest {
+      return httpTesting.expectOne({ method: 'GET', url: BUSINESS_URL });
+    }
+
+    /** Fechamento do diálogo e foco pós-fechamento acontecem em tarefas seguintes. */
+    async function settleUi(): Promise<void> {
+      await settle();
+      await new Promise((resolve) => setTimeout(resolve));
+      await settle();
+    }
+
+    function pressEscape(): void {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    }
+
+    async function openDialog(): Promise<void> {
+      await respond(await open(), FOUND_BODY);
+      trash()?.click();
+      await settle();
+    }
+
+    async function confirm(): Promise<TestRequest> {
+      dialogButton('Remover')?.click();
+      await settle();
+      return expectDelete();
+    }
+
+    describe('US1 — confirm and delete', () => {
+      it('should open the confirmation on the trash without leaving /dashboard', async () => {
+        await openDialog();
+
+        expect(TestBed.inject(Router).url).toBe('/dashboard');
+        expect(dialog()?.querySelector('h2')?.textContent?.trim()).toBe(
+          'Remover o negócio "Padaria Pão Quente"?',
+        );
+        expect(dialog()?.textContent).toContain('Esta ação não pode ser desfeita.');
+        httpTesting.expectNone({ method: 'DELETE' });
+        dialogButton('Cancelar')?.click();
+        await settleUi();
+      });
+
+      it('should lock the dialog while deleting, verify and then show the empty state', async () => {
+        await openDialog();
+        const deletion = await confirm();
+        expect(deletion.request.headers.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+        expect(dialogButton('Remover')?.disabled).toBe(true);
+        expect(dialogButton('Cancelar')?.disabled).toBe(true);
+        expect(dialog()?.querySelector('mat-progress-spinner')).not.toBeNull();
+
+        await respond(deletion, DELETED_BODY);
+        const verification = expectGet();
+        expect(dialog()).not.toBeNull();
+        expect(spinner()).toBeNull();
+        await respond(verification, NO_BUSINESS_BODY);
+        await settleUi();
+
+        expect(dialog()).toBeNull();
+        expect(element.querySelector('app-business-empty-state')).not.toBeNull();
+        expect(newBusinessButton()).toBeDefined();
+        expect(snackbarText()).toBe(SUCCESS);
+        expect(snackbarAction()).toBe('Fechar');
+        expect(document.activeElement).toBe(findByText('a', 'Cadastrar agora'));
+      });
+
+      it('should ignore Escape and backdrop clicks while deleting', async () => {
+        await openDialog();
+        const deletion = await confirm();
+
+        pressEscape();
+        overlay().querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click();
+        await settleUi();
+        expect(dialog()).not.toBeNull();
+
+        await respond(deletion, DELETED_BODY);
+        await respond(expectGet(), NO_BUSINESS_BODY);
+        await settleUi();
+        expect(dialog()).toBeNull();
+      });
+    });
+
+    describe('US2 — give up', () => {
+      const ways: readonly [string, () => void][] = [
+        ['"Cancelar"', () => dialogButton('Cancelar')?.click()],
+        ['Escape', pressEscape],
+        [
+          'a backdrop click',
+          () => overlay().querySelector<HTMLElement>('.cdk-overlay-backdrop')?.click(),
+        ],
+      ];
+      for (const [label, giveUp] of ways) {
+        it(`should close without a request and focus the trash on ${label}`, async () => {
+          await openDialog();
+
+          giveUp();
+          await settleUi();
+
+          expect(dialog()).toBeNull();
+          expect(element.querySelector('app-business-card')).not.toBeNull();
+          expect(document.activeElement).toBe(trash());
+          httpTesting.expectNone({ method: 'DELETE' });
+        });
+      }
+    });
+
+    describe('US3 — failures', () => {
+      it('should keep the card, show the failure snackbar and focus the trash on DELETE 500', async () => {
+        await openDialog();
+        await respond(await confirm(), { success: false, message: SERVICE_MESSAGE }, 500);
+        await settleUi();
+
+        httpTesting.expectNone({ method: 'GET' });
+        expect(dialog()).toBeNull();
+        expect(element.querySelector('app-business-card')).not.toBeNull();
+        expect(snackbarText()).toBe(FAILURE);
+        expect(snackbarAction()).toBe('Fechar');
+        expect(document.body.textContent).not.toContain(SERVICE_MESSAGE);
+        expect(document.activeElement).toBe(trash());
+      });
+
+      it('should show the load error and focus "Tentar novamente" when the GET fails', async () => {
+        await openDialog();
+        await respond(await confirm(), DELETED_BODY);
+        await respond(expectGet(), {}, 500);
+        await settleUi();
+
+        expect(dialog()).toBeNull();
+        expect(alert()?.querySelector('p')?.textContent?.trim()).toBe(LOAD_ERROR);
+        expect(retryButton()).toBeDefined();
+        expect(document.activeElement).toBe(retryButton());
+        expect(snackbarText()).toBeUndefined();
+      });
+
+      it('should go to /login without a snackbar on DELETE 401', async () => {
+        await openDialog();
+        await respond(await confirm(), { success: false }, 401);
+        await settleUi();
+
+        expect(TestBed.inject(Router).url).toBe('/login');
+        expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(snackbarText()).toBeUndefined();
+      });
+
+      it('should go to /login without a snackbar when the verification answers 401', async () => {
+        await openDialog();
+        await respond(await confirm(), DELETED_BODY);
+        await respond(expectGet(), { success: false }, 401);
+        await settleUi();
+
+        expect(TestBed.inject(Router).url).toBe('/login');
+        expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(snackbarText()).toBeUndefined();
+      });
     });
   });
 });

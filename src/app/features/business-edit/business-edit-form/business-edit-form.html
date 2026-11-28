@@ -1,0 +1,36 @@
+<form class="form" novalidate [formGroup]="form" (ngSubmit)="submit()">
+  <div class="content">
+    <button mat-button type="button" class="back" [disabled]="submitting()" (click)="goBack()">
+      <mat-icon svgIcon="arrow_back" aria-hidden="true" />
+      {{ text.BACK_LABEL }}
+    </button>
+
+    <!-- Título e subtítulo da página (h1), projetados logo abaixo do "Voltar". -->
+    <ng-content />
+
+    <app-business-form-fields [form]="form" />
+
+    @if (failureMessage(); as message) {
+      <p class="failure" role="alert">{{ message }}</p>
+    }
+  </div>
+
+  <div class="actions">
+    @if (submitting()) {
+      <mat-progress-spinner
+        diameter="20"
+        mode="indeterminate"
+        [attr.aria-label]="text.SUBMITTING_LABEL"
+      />
+    }
+    <button
+      mat-flat-button
+      type="submit"
+      class="submit"
+      [disabled]="!hasChanges() || submitting()"
+    >
+      <mat-icon svgIcon="save" aria-hidden="true" />
+      {{ text.SUBMIT_LABEL }}
+    </button>
+  </div>
+</form>

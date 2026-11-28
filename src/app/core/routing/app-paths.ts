@@ -6,7 +6,8 @@ export const AppPaths = {
   login: 'login',
   dashboard: 'dashboard',
   newBusiness: 'dashboard/new',
-  editBusiness: 'editar-negocio',
+  editBusiness: 'dashboard/edit',
+  legacyEditBusiness: 'editar-negocio',
   deleteBusiness: 'excluir-negocio',
 } as const;
 

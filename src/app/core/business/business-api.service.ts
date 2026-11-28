@@ -3,7 +3,7 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiResponseDto } from '../api/api-response.dto';
 import { API_BASE_URL } from '../config/api-base-url.token';
-import { RegisterBusinessRequestDto } from '../../features/business-registration/models/register-business-request.dto';
+import { BusinessRequestDto } from './business-request.dto';
 import {
   BusinessResponseDataDto,
   ClientBusinessResponseDataDto,
@@ -27,12 +27,31 @@ export class BusinessApiService {
 
   registerBusiness(
     clientId: number,
-    request: RegisterBusinessRequestDto,
+    request: BusinessRequestDto,
   ): Observable<ApiResponseDto<BusinessResponseDataDto>> {
     return this.http.post<ApiResponseDto<BusinessResponseDataDto>>(
       this.businessUrl(clientId),
       request,
     );
+  }
+
+  /**
+   * Atualização do negócio do cliente (contracts/business-update-api.md da feature 010): mesmo corpo
+   * do `POST`, sempre completo.
+   */
+  updateClientBusiness(
+    clientId: number,
+    request: BusinessRequestDto,
+  ): Observable<ApiResponseDto<BusinessResponseDataDto>> {
+    return this.http.put<ApiResponseDto<BusinessResponseDataDto>>(
+      this.businessUrl(clientId),
+      request,
+    );
+  }
+
+  /** Exclusão do negócio do cliente (contracts/business-deletion-api.md da feature 009). Sem corpo. */
+  deleteClientBusiness(clientId: number): Observable<ApiResponseDto<null>> {
+    return this.http.delete<ApiResponseDto<null>>(this.businessUrl(clientId));
   }
 
   private businessUrl(clientId: number): string {

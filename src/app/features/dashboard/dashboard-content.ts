@@ -32,3 +32,13 @@ export const DELETE_ARIA_LABEL = 'Excluir negócio';
 export const CHATBOT_PREVIEW_HEADING = 'Veja como aparece no chatbot';
 export const CHATBOT_PREVIEW_TEXT = 'Teste perguntas como "estou com fome" no simulador.';
 export const OPEN_CHAT_LABEL = 'Abrir o chat';
+
+export const DELETE_DIALOG_TITLE = (name: string): string => `Remover o negócio "${name}"?`;
+export const DELETE_DIALOG_WARNING = 'Esta ação não pode ser desfeita.';
+export const DELETE_DIALOG_CANCEL_LABEL = 'Cancelar';
+export const DELETE_DIALOG_CONFIRM_LABEL = 'Remover';
+export const DELETE_IN_PROGRESS_TEXT = 'Removendo negócio';
+export const DELETE_SUCCESS_MESSAGE = 'Negócio removido com sucesso.';
+export const DELETE_FAILURE_MESSAGE =
+  'Não foi possível remover o negócio agora. Tente novamente em instantes.';
+export const SNACKBAR_CLOSE_LABEL = 'Fechar';

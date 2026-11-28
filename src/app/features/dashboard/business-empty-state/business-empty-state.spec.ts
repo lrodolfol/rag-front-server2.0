@@ -5,6 +5,7 @@ import { BusinessEmptyState } from './business-empty-state';
 
 describe('BusinessEmptyState', () => {
   let element: HTMLElement;
+  let component: BusinessEmptyState;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -14,6 +15,7 @@ describe('BusinessEmptyState', () => {
     const fixture = TestBed.createComponent(BusinessEmptyState);
     await fixture.whenStable();
     element = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
   });
 
   it('should show the storefront icon hidden from screen readers', () => {
@@ -33,5 +35,10 @@ describe('BusinessEmptyState', () => {
     expect(link?.textContent?.trim()).toBe('Cadastrar agora');
     expect(link?.getAttribute('href')).toBe('/dashboard/new');
     expect(link?.querySelector('mat-icon[data-mat-icon-name="add"]')).not.toBeNull();
+  });
+
+  it('should focus "Cadastrar agora" on focusRegisterAction() (FR-016)', () => {
+    component.focusRegisterAction();
+    expect(document.activeElement).toBe(element.querySelector('a'));
   });
 });

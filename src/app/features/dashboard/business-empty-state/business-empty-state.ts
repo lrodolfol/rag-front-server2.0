@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
@@ -18,4 +18,12 @@ export class BusinessEmptyState {
   protected readonly text = EMPTY_TEXT;
   protected readonly registerNowLabel = REGISTER_NOW_LABEL;
   protected readonly newBusinessLink = toRouterLink(AppPaths.newBusiness);
+
+  /** `<a mat-flat-button>` é um `MatButton` (no Material 22, `MatAnchor` é só um apelido). */
+  private readonly registerAction = viewChild.required(MatButton);
+
+  /** Foco em "Cadastrar agora" depois de uma exclusão concluída (FR-016). */
+  focusRegisterAction(): void {
+    this.registerAction().focus('program');
+  }
 }

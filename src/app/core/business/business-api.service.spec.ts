@@ -5,7 +5,7 @@ import { ApiResponseDto } from '../api/api-response.dto';
 import { API_BASE_URL } from '../config/api-base-url.token';
 import { BusinessResponseDataDto } from './business-response-data.dto';
 import { BusinessApiService } from './business-api.service';
-import { RegisterBusinessRequestDto } from '../../features/business-registration/models/register-business-request.dto';
+import { BusinessRequestDto } from './business-request.dto';
 
 const BASE_URL = 'http://api.test/api/v1';
 const BUSINESS_URL = `${BASE_URL}/42/business`;
@@ -61,7 +61,7 @@ describe('BusinessApiService', () => {
   });
 
   describe('registerBusiness', () => {
-    const REQUEST: RegisterBusinessRequestDto = {
+    const REQUEST: BusinessRequestDto = {
       name: 'pet_amigo',
       descricao: 'pet shop e cuidados para animais',
       email: null,
@@ -94,6 +94,82 @@ describe('BusinessApiService', () => {
 
       expect(error).toBeInstanceOf(HttpErrorResponse);
       expect((error as HttpErrorResponse).status).toBe(409);
+    });
+  });
+
+  describe('updateClientBusiness', () => {
+    const REQUEST: BusinessRequestDto = {
+      name: 'pet_amigo',
+      descricao: null,
+      email: null,
+      address: 'avenida das acacias - 310',
+      telephone: null,
+      detalhes: 'O Pet Amigo oferece banho e tosa, produtos para cães e gatos.',
+    };
+
+    it('should PUT the complete DTO to {base}/{clientId}/business and pass the answer through', () => {
+      let received: unknown;
+      service.updateClientBusiness(7, REQUEST).subscribe((response) => (received = response));
+
+      const request = httpTesting.expectOne(`${BASE_URL}/7/business`);
+      expect(request.request.method).toBe('PUT');
+      expect(request.request.urlWithParams).toBe(`${BASE_URL}/7/business`);
+      expect(request.request.body).toEqual(REQUEST);
+      expect(Object.keys(request.request.body as object).sort()).toEqual(
+        ['address', 'descricao', 'detalhes', 'email', 'name', 'telephone'],
+      );
+      expect(request.request.headers.has('Authorization')).toBe(false);
+      request.flush(RESPONSE);
+
+      expect(received).toEqual(RESPONSE);
+    });
+
+    it('should propagate HTTP errors untouched', () => {
+      let error: unknown;
+      service
+        .updateClientBusiness(42, REQUEST)
+        .subscribe({ error: (caught: unknown) => (error = caught) });
+
+      httpTesting.expectOne(BUSINESS_URL).flush(null, { status: 400, statusText: 'Bad Request' });
+
+      expect(error).toBeInstanceOf(HttpErrorResponse);
+      expect((error as HttpErrorResponse).status).toBe(400);
+    });
+  });
+
+  describe('deleteClientBusiness', () => {
+    const DELETED: ApiResponseDto<null> = {
+      statusCode: 200,
+      success: true,
+      message: 'Negócio removido com sucesso.',
+      data: null,
+      error: null,
+    };
+
+    it('should DELETE {base}/{clientId}/business without body and pass the answer through', () => {
+      let received: unknown;
+      service.deleteClientBusiness(7).subscribe((response) => (received = response));
+
+      const request = httpTesting.expectOne(`${BASE_URL}/7/business`);
+      expect(request.request.method).toBe('DELETE');
+      expect(request.request.urlWithParams).toBe(`${BASE_URL}/7/business`);
+      expect(request.request.body).toBeNull();
+      expect(request.request.headers.has('Authorization')).toBe(false);
+      request.flush(DELETED);
+
+      expect(received).toEqual(DELETED);
+    });
+
+    it('should propagate HTTP errors untouched', () => {
+      let error: unknown;
+      service
+        .deleteClientBusiness(42)
+        .subscribe({ error: (caught: unknown) => (error = caught) });
+
+      httpTesting.expectOne(BUSINESS_URL).flush(null, { status: 404, statusText: 'Not Found' });
+
+      expect(error).toBeInstanceOf(HttpErrorResponse);
+      expect((error as HttpErrorResponse).status).toBe(404);
     });
   });
 

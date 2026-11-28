@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { of } from 'rxjs';
-import { BusinessRegistrationField } from '../models/business-registration-field';
-import { BusinessRegistrationInput } from '../models/business-registration-input';
+import { BusinessFormField } from '../../business-form/models/business-form-field';
+import { BusinessFormInput } from '../../business-form/models/business-form-input';
 import { BusinessRegistrationForm } from './business-registration-form';
 
 @Component({
@@ -21,7 +21,7 @@ import { BusinessRegistrationForm } from './business-registration-form';
 class TestHost {
   readonly submitting = signal(false);
   readonly failureMessage = signal<string | null>(null);
-  readonly submitted: BusinessRegistrationInput[] = [];
+  readonly submitted: BusinessFormInput[] = [];
   backCount = 0;
 }
 
@@ -45,15 +45,15 @@ describe('BusinessRegistrationForm', () => {
     element = fixture.nativeElement as HTMLElement;
   });
 
-  function control(field: BusinessRegistrationField): HTMLInputElement | HTMLTextAreaElement {
+  function control(field: BusinessFormField): HTMLInputElement | HTMLTextAreaElement {
     return element.querySelector(`[formcontrolname="${field}"]`) as HTMLInputElement;
   }
 
-  function fieldError(field: BusinessRegistrationField): string | undefined {
+  function fieldError(field: BusinessFormField): string | undefined {
     return control(field).closest('mat-form-field')?.querySelector('mat-error')?.textContent?.trim();
   }
 
-  function fieldHints(field: BusinessRegistrationField): string[] {
+  function fieldHints(field: BusinessFormField): string[] {
     return Array.from(
       control(field).closest('mat-form-field')?.querySelectorAll('mat-hint') ?? [],
     ).map((hint) => hint.textContent?.trim() ?? '');
@@ -65,7 +65,7 @@ describe('BusinessRegistrationForm', () => {
     );
   }
 
-  async function type(field: BusinessRegistrationField, value: string, inputType = 'insertText') {
+  async function type(field: BusinessFormField, value: string, inputType = 'insertText') {
     control(field).value = value;
     control(field).dispatchEvent(new InputEvent('input', { inputType }));
     control(field).dispatchEvent(new Event('blur'));
@@ -162,6 +162,9 @@ describe('BusinessRegistrationForm', () => {
       button('Voltar')?.click();
       await fixture.whenStable();
       expect(dialog.open).toHaveBeenCalledTimes(1);
+      expect(dialog.open.mock.calls[0][1]).toMatchObject({
+        data: { title: 'Descartar os dados preenchidos?' },
+      });
       expect(host.backCount).toBe(0);
 
       dialogResult = true;

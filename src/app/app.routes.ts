@@ -2,11 +2,9 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { AppPaths } from './core/routing/app-paths';
 import { DEV_ROUTES } from './dev/dev.routes';
+import { BUSINESS_EDIT_PAGE_TITLE } from './features/business-edit/business-edit-content';
 import { BUSINESS_REGISTRATION_PAGE_TITLE } from './features/business-registration/business-registration-content';
 import { LandingPage } from './features/landing/landing-page';
-
-const loadComingSoonPage = () =>
-  import('./features/coming-soon/coming-soon-page').then((module) => module.ComingSoonPage);
 
 export const routes: Routes = [
   {
@@ -58,18 +56,26 @@ export const routes: Routes = [
       ),
   },
   {
+    // Rota irmã de `dashboard`, como `dashboard/new` (feature 010).
     path: AppPaths.editBusiness,
-    title: 'Edição de negócio — em breve',
-    data: { featureName: 'Edição de negócio' },
+    title: BUSINESS_EDIT_PAGE_TITLE,
     canActivate: [authGuard],
-    loadComponent: loadComingSoonPage,
+    loadComponent: () =>
+      import('./features/business-edit/business-edit-page').then(
+        (module) => module.BusinessEditPage,
+      ),
   },
   {
+    // Endereço antigo do "Editar": continua válido e passa pelo `authGuard` do destino.
+    path: AppPaths.legacyEditBusiness,
+    pathMatch: 'full',
+    redirectTo: AppPaths.editBusiness,
+  },
+  {
+    // A exclusão acontece no próprio `/dashboard` (feature 009); links antigos continuam válidos.
     path: AppPaths.deleteBusiness,
-    title: 'Exclusão de negócio — em breve',
-    data: { featureName: 'Exclusão de negócio' },
-    canActivate: [authGuard],
-    loadComponent: loadComingSoonPage,
+    pathMatch: 'full',
+    redirectTo: AppPaths.dashboard,
   },
   ...DEV_ROUTES,
 ];

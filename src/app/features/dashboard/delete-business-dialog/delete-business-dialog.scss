@@ -1,0 +1,32 @@
+// Nome longo quebra em qualquer ponto: o diálogo cabe em 320 px sem rolagem horizontal (SC-006).
+.title {
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  margin: 0;
+}
+
+// Destaque de perigo pelos tokens do botão preenchido (par validado em 4,5:1 por `lint:contrast`).
+.confirm {
+  --mat-button-filled-container-color: var(--app-color-error-text);
+  --mat-button-filled-label-text-color: var(--app-color-surface);
+
+  // O spinner só aparece com o botão desabilitado: acompanha a cor do rótulo nesse estado.
+  mat-progress-spinner {
+    --mat-progress-spinner-active-indicator-color: currentColor;
+
+    display: inline-block;
+    margin-inline-end: 8px;
+    vertical-align: middle;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
