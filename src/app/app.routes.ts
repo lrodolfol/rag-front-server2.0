@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
+import { guestGuard } from './core/auth/guest.guard';
 import { AppPaths } from './core/routing/app-paths';
 import { DEV_ROUTES } from './dev/dev.routes';
 import { BUSINESS_EDIT_PAGE_TITLE } from './features/business-edit/business-edit-content';
@@ -29,14 +30,15 @@ export const routes: Routes = [
   {
     path: AppPaths.register,
     title: 'Cadastro — AchaLocal',
+    canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/register/register-page').then((module) => module.RegisterPage),
   },
   {
     path: AppPaths.login,
     title: 'Login — AchaLocal',
-    loadComponent: () =>
-      import('./features/login/login-page').then((module) => module.LoginPage),
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/login/login-page').then((module) => module.LoginPage),
   },
   {
     path: AppPaths.dashboard,
