@@ -9,6 +9,8 @@ export const AppPaths = {
   editBusiness: 'dashboard/edit',
   legacyEditBusiness: 'editar-negocio',
   deleteBusiness: 'excluir-negocio',
+  emailConfirmation: ':clientIdentificationHash/confirmation-register/:keyHash',
+  incompleteEmailConfirmation: ':clientIdentificationHash/confirmation-register',
 } as const;
 
 export const toRouterLink = (path: string): string => '/' + path;

@@ -7,6 +7,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router } from '@angular/router';
+import { API_BASE_URL } from '../../core/config/api-base-url.token';
 import { AUTH_API_URL } from '../../core/config/auth-api-url.token';
 import { GENERIC_ERROR_TEXT } from './register-content';
 import { RegisterPage } from './register-page';
@@ -31,6 +32,7 @@ describe('RegisterPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AUTH_API_URL, useValue: BASE_URL },
+        { provide: API_BASE_URL, useValue: 'http://api.test/api/v1' },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(RegisterPage);

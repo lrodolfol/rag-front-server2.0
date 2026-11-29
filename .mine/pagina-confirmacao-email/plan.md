@@ -42,3 +42,7 @@ Exemplo de falha com link inválido:
 ```
 
 
+## Decisoes de design
+- Mantenha o design equivalente o padrão atual do sistema. 
+- Não fuja das cores padrões da aplicação
+

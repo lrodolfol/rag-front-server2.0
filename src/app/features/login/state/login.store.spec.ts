@@ -9,6 +9,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthSession } from '../../../core/auth/auth-session';
 import { AuthSessionService } from '../../../core/auth/auth-session.service';
+import { API_BASE_URL } from '../../../core/config/api-base-url.token';
 import { AUTH_API_URL } from '../../../core/config/auth-api-url.token';
 import { GENERIC_ERROR_TEXT, LOGIN_TIMEOUT_MS } from '../login-content';
 import { LoginStore } from './login.store';
@@ -51,6 +52,7 @@ describe('LoginStore', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         { provide: AUTH_API_URL, useValue: 'http://auth.test' },
+        { provide: API_BASE_URL, useValue: 'http://api.test/api/v1' },
       ],
     });
     store = TestBed.inject(LoginStore);

@@ -1,7 +1,7 @@
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideLocationMocks, SpyLocation } from '@angular/common/testing';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { Title } from '@angular/platform-browser';
@@ -24,6 +24,7 @@ describe('app routes', () => {
     await import('./features/dashboard/dashboard-page');
     await import('./features/business-registration/business-registration-page');
     await import('./features/business-edit/business-edit-page');
+    await import('./features/email-confirmation/email-confirmation-page');
   }, 30000);
 
   beforeEach(async () => {
@@ -279,6 +280,105 @@ describe('app routes', () => {
 
       await harness.navigateByUrl('/dashboard');
       expect(currentUrl()).toBe('/login');
+    });
+  });
+
+  describe('email confirmation (public link)', () => {
+    const clientHash = 'Uk3zq5g0UsLHl7rhilhDbw';
+    const keyHash = 'CH-TY4Xpckx0xu_7__zOzSt4y-uAcAPyxrx7-MUbu7s';
+    const pageUrl = `/${clientHash}/confirmation-register/${keyHash}`;
+    const apiUrl = `http://test/api/v1/client/${clientHash}/confirmation-register/${keyHash}`;
+    const confirmedBody = { success: true, message: 'Ok.', data: { status: 'confirmed' } };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function confirmAndWaitForRedirect(): Promise<void> {
+      const httpTesting = TestBed.inject(HttpTestingController);
+      await harness.navigateByUrl(pageUrl);
+      const request = httpTesting.expectOne(apiUrl);
+      expect(request.request.headers.has('Authorization')).toBe(false);
+      vi.useFakeTimers();
+      request.flush(confirmedBody);
+      await vi.advanceTimersByTimeAsync(3_000);
+      // Esvazia o que o agendador do Angular deixou nos timers falsos antes de trocá-los.
+      await vi.runOnlyPendingTimersAsync();
+      vi.useRealTimers();
+      // Sem `whenStable`: no destino, o dashboard deixa a própria requisição pendente.
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+
+    async function goBack(): Promise<void> {
+      (TestBed.inject(Location) as SpyLocation).back();
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+
+    it('should open the page without a session and set the title', async () => {
+      await harness.navigateByUrl(pageUrl);
+
+      expect(currentUrl()).toBe(pageUrl);
+      expect(routeTag()).toBe('app-email-confirmation-page');
+      expect(TestBed.inject(Title).getTitle()).toBe('Confirmar e-mail — AchaLocal');
+      TestBed.inject(HttpTestingController).expectOne(apiUrl).flush(confirmedBody);
+    });
+
+    for (const [label, hasSession, destination] of [
+      ['without a session to /login', false, '/login'],
+      ['with a session to /dashboard', true, '/dashboard'],
+    ] as const) {
+      it(`should redirect ${label} and not come back (FR-007)`, async () => {
+        TestBed.inject(Router).setUpLocationChangeListener();
+        await harness.navigateByUrl('/chatbot');
+        if (hasSession) {
+          saveValidSession();
+        }
+
+        await confirmAndWaitForRedirect();
+        expect(currentUrl()).toBe(destination);
+
+        await goBack();
+        expect(currentUrl()).toBe('/chatbot');
+        TestBed.inject(HttpTestingController).expectNone(apiUrl);
+      });
+    }
+  });
+
+  describe('email confirmation failures', () => {
+    const clientHash = 'Uk3zq5g0UsLHl7rhilhDbw';
+    const keyHash = 'CH-TY4Xpckx0xu_7__zOzSt4y-uAcAPyxrx7-MUbu7s';
+    const pageUrl = `/${clientHash}/confirmation-register/${keyHash}`;
+    const apiUrl = `http://test/api/v1/client/${clientHash}/confirmation-register/${keyHash}`;
+
+    it('should explain a cut link without calling the service (FR-003)', async () => {
+      await harness.navigateByUrl(`/${clientHash}/confirmation-register`);
+
+      expect(routeTag()).toBe('app-email-confirmation-page');
+      expect(harness.routeNativeElement?.textContent).toContain(
+        'Verifique se você copiou o link completo do e-mail.',
+      );
+      TestBed.inject(HttpTestingController).expectNone((request) =>
+        request.url.includes('confirmation-register'),
+      );
+    });
+
+    it('should not come back after leaving through "Voltar para o início" (FR-013)', async () => {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      await harness.navigateByUrl('/chatbot');
+      await harness.navigateByUrl(pageUrl);
+      const httpTesting = TestBed.inject(HttpTestingController);
+      httpTesting.expectOne(apiUrl).flush(null, { status: 400, statusText: 'Bad Request' });
+      await harness.fixture.whenStable();
+
+      findLink('Voltar para o início')?.click();
+      await harness.fixture.whenStable();
+      expect(currentUrl()).toBe('/');
+
+      (TestBed.inject(Location) as SpyLocation).back();
+      await new Promise((resolve) => setTimeout(resolve));
+      await harness.fixture.whenStable();
+      expect(currentUrl()).toBe('/chatbot');
+      httpTesting.expectNone(apiUrl);
     });
   });
 
