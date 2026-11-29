@@ -1,5 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
-import { PASSWORD_MIN_LENGTH } from '../register-content';
+import { PASSWORD_MIN_LENGTH } from './password-rules';
 
 const LETTER_PATTERN = /\p{L}/u;
 const DIGIT_PATTERN = /\d/;

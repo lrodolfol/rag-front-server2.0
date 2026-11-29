@@ -20,10 +20,13 @@ import { MatError, MatFormField, MatLabel, MatSuffix } from '@angular/material/f
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
+import { AppPaths, toRouterLink } from '../../../core/routing/app-paths';
 import { trimmedEmailValidator } from '../../../core/forms/trimmed-email.validator';
 import {
   EMAIL_LABEL,
   EMAIL_MAX_LENGTH,
+  FORGOT_PASSWORD_LABEL,
   HIDE_PASSWORD_LABEL,
   LOGIN_HEADING,
   LOGIN_SUBHEADING,
@@ -43,6 +46,7 @@ import { LoginStore } from '../state/login.store';
   selector: 'app-login-form',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatFormField,
     MatLabel,
     MatError,
@@ -91,6 +95,8 @@ export class LoginForm {
   protected readonly passwordLabel = PASSWORD_LABEL;
   protected readonly submitLabel = SUBMIT_LABEL;
   protected readonly submittingLabel = SUBMITTING_LABEL;
+  protected readonly forgotPasswordLabel = FORGOT_PASSWORD_LABEL;
+  protected readonly forgotPasswordLink = toRouterLink(AppPaths.forgotPassword);
   protected readonly emailMaxLength = EMAIL_MAX_LENGTH;
   protected readonly passwordMaxLength = PASSWORD_MAX_LENGTH;
 

@@ -11,6 +11,11 @@ export const AppPaths = {
   deleteBusiness: 'excluir-negocio',
   emailConfirmation: ':clientIdentificationHash/confirmation-register/:keyHash',
   incompleteEmailConfirmation: ':clientIdentificationHash/confirmation-register',
+  forgotPassword: 'forgot-password',
+  resetPassword: 'reset-password',
+  // A grafia `recuvery` vem do back-end e deve ser mantida.
+  passwordResetLink: ':clientIdentificationHash/pass-recuvery/:keyHash',
+  incompletePasswordResetLink: ':clientIdentificationHash/pass-recuvery',
 } as const;
 
 export const toRouterLink = (path: string): string => '/' + path;

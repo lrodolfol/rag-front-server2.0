@@ -1,14 +1,14 @@
 import { convertToParamMap } from '@angular/router';
-import { toConfirmationLink } from './confirmation-link.mapper';
+import { toSecretLink } from './secret-link.mapper';
 
 const CLIENT_HASH = 'Uk3zq5g0UsLHl7rhilhDbw';
 const KEY_HASH = 'CH-TY4Xpckx0xu_7__zOzSt4y-uAcAPyxrx7-MUbu7s';
 
-describe('toConfirmationLink', () => {
+describe('toSecretLink', () => {
   it('should read both values of a complete link', () => {
     const params = { clientIdentificationHash: CLIENT_HASH, keyHash: KEY_HASH };
 
-    expect(toConfirmationLink(convertToParamMap(params))).toEqual(params);
+    expect(toSecretLink(convertToParamMap(params))).toEqual(params);
   });
 
   const missing: readonly [string, Record<string, string>][] = [
@@ -18,7 +18,7 @@ describe('toConfirmationLink', () => {
   ];
   for (const [label, params] of missing) {
     it(`should return null ${label}`, () => {
-      expect(toConfirmationLink(convertToParamMap(params))).toBeNull();
+      expect(toSecretLink(convertToParamMap(params))).toBeNull();
     });
   }
 
@@ -27,8 +27,8 @@ describe('toConfirmationLink', () => {
       const asClient = { clientIdentificationHash: value, keyHash: KEY_HASH };
       const asKey = { clientIdentificationHash: CLIENT_HASH, keyHash: value };
 
-      expect(toConfirmationLink(convertToParamMap(asClient))).toBeNull();
-      expect(toConfirmationLink(convertToParamMap(asKey))).toBeNull();
+      expect(toSecretLink(convertToParamMap(asClient))).toBeNull();
+      expect(toSecretLink(convertToParamMap(asKey))).toBeNull();
     });
   }
 });
