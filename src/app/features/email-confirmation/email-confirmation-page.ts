@@ -10,7 +10,7 @@ import {
   EMAIL_CONFIRMATION_CONTENT,
   EMAIL_CONFIRMATION_NAVIGATION_ITEMS,
 } from './email-confirmation-content';
-import { toConfirmationLink } from './services/confirmation-link.mapper';
+import { toSecretLink } from '../../core/routing/secret-link.mapper';
 import { EmailConfirmationStore } from './state/email-confirmation.store';
 
 @Component({
@@ -31,6 +31,6 @@ export class EmailConfirmationPage {
 
   constructor() {
     // Os valores do link vão direto ao store: não ficam em nenhum campo do componente (FR-013).
-    this.store.start(toConfirmationLink(inject(ActivatedRoute).snapshot.paramMap));
+    this.store.start(toSecretLink(inject(ActivatedRoute).snapshot.paramMap));
   }
 }

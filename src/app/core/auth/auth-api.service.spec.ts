@@ -134,6 +134,64 @@ describe('AuthApiService', () => {
     });
   });
 
+  describe('requestPasswordRecovery', () => {
+    const url = `${API_URL}/client/new-pass-recuvery-request`;
+    const body = { email: 'maria@example.com' };
+
+    it('should POST the e-mail once as a public request', () => {
+      service.requestPasswordRecovery(body).subscribe();
+
+      const request = httpTesting.expectOne(url);
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual(body);
+      expect(request.request.context.get(PUBLIC_REQUEST)).toBe(true);
+      request.flush({ statusCode: 202, success: true, message: 'Ok.', data: null, error: null });
+    });
+
+    it('should propagate an error untouched', () => {
+      let error: unknown;
+      service
+        .requestPasswordRecovery(body)
+        .subscribe({ error: (caught: unknown) => (error = caught) });
+
+      httpTesting.expectOne(url).flush(null, { status: 429, statusText: 'Too Many Requests' });
+
+      expect((error as HttpErrorResponse).status).toBe(429);
+    });
+  });
+
+  describe('resetPassword', () => {
+    const link = { clientIdentificationHash: CLIENT_HASH, keyHash: KEY_HASH };
+    const url = `${API_URL}/client/${CLIENT_HASH}/pass-recuvery/${KEY_HASH}`;
+    const body = { newPassword: 'NovaSenha123', newPasswordConfirmation: 'NovaSenha123' };
+    const response = { statusCode: 200, success: true, message: 'Ok.', data: null, error: null };
+
+    it('should PUT the new password once as a public request', () => {
+      service.resetPassword(link, body).subscribe();
+
+      const request = httpTesting.expectOne(url);
+      expect(request.request.method).toBe('PUT');
+      expect(request.request.body).toEqual(body);
+      expect(request.request.context.get(PUBLIC_REQUEST)).toBe(true);
+      request.flush(response);
+    });
+
+    it('should encode both link segments', () => {
+      service.resetPassword({ clientIdentificationHash: 'a/b', keyHash: 'c?d' }, body).subscribe();
+
+      httpTesting.expectOne(`${API_URL}/client/a%2Fb/pass-recuvery/c%3Fd`).flush(response);
+    });
+
+    it('should propagate an error untouched', () => {
+      let error: unknown;
+      service.resetPassword(link, body).subscribe({ error: (caught: unknown) => (error = caught) });
+
+      httpTesting.expectOne(url).flush(null, { status: 410, statusText: 'Gone' });
+
+      expect((error as HttpErrorResponse).status).toBe(410);
+    });
+  });
+
   describe('login', () => {
     it('should POST the credentials once to {base}/login without Authorization', () => {
       let received: unknown;

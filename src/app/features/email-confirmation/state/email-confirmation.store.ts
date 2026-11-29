@@ -9,7 +9,7 @@ import {
   EMAIL_CONFIRMATION_REDIRECT_DELAY_MS,
   EMAIL_CONFIRMATION_TIMEOUT_MS,
 } from '../email-confirmation-content';
-import { ConfirmationLink } from '../models/confirmation-link';
+import { SecretLink } from '../../../core/routing/secret-link';
 import { EmailConfirmationResult } from '../models/email-confirmation-result';
 import { EmailConfirmationStatus } from '../models/email-confirmation-status';
 import {
@@ -35,11 +35,11 @@ export class EmailConfirmationStore {
   readonly isConfirming = computed(() => this.status() === 'confirming');
   readonly canRetry = computed(() => this.status() === 'unavailable');
 
-  private link: ConfirmationLink | null = null;
+  private link: SecretLink | null = null;
   // Separado do status: o estado inicial já é `confirming`, antes de qualquer envio.
   private isRequestInFlight = false;
 
-  start(link: ConfirmationLink | null): void {
+  start(link: SecretLink | null): void {
     if (link === null) {
       this.statusState.set('invalid-link');
       this.messageState.set(EMAIL_CONFIRMATION_CONTENT.incompleteLink);

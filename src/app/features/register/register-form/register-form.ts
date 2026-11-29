@@ -28,9 +28,7 @@ import {
   HIDE_PASSWORD_LABEL,
   NAME_LABEL,
   NAME_MAX_LENGTH,
-  PASSWORD_HINT_TEXT,
   PASSWORD_LABEL,
-  PASSWORD_MAX_LENGTH,
   REGISTER_SUBTITLE_TEXT,
   REGISTER_TITLE_TEXT,
   SHOW_PASSWORD_LABEL,
@@ -41,7 +39,8 @@ import { toFieldErrorMessage } from '../services/registration-field-message';
 import { toRegistrationInput } from '../services/registration-input.mapper';
 import { RegistrationStore } from '../state/registration.store';
 import { notBlankValidator } from '../../../core/forms/not-blank.validator';
-import { passwordStrengthValidator } from '../validators/password-strength.validator';
+import { PASSWORD_HINT_TEXT, PASSWORD_MAX_LENGTH } from '../../../core/forms/password-rules';
+import { passwordStrengthValidator } from '../../../core/forms/password-strength.validator';
 import { trimmedEmailValidator } from '../../../core/forms/trimmed-email.validator';
 
 /** Ordem dos campos na tela (e dos `MatInput` no template): define qual recebe o foco. */

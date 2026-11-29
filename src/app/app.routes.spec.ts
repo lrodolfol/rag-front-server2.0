@@ -25,6 +25,8 @@ describe('app routes', () => {
     await import('./features/business-registration/business-registration-page');
     await import('./features/business-edit/business-edit-page');
     await import('./features/email-confirmation/email-confirmation-page');
+    await import('./features/password-recovery/request/password-recovery-page');
+    await import('./features/password-recovery/reset/password-reset-page');
   }, 30000);
 
   beforeEach(async () => {
@@ -380,6 +382,184 @@ describe('app routes', () => {
       expect(currentUrl()).toBe('/chatbot');
       httpTesting.expectNone(apiUrl);
     });
+  });
+
+  describe('password recovery request (/forgot-password)', () => {
+    it('should open without a session and set the title', async () => {
+      await harness.navigateByUrl('/forgot-password');
+
+      expect(routeTag()).toBe('app-password-recovery-page');
+      expect(TestBed.inject(Title).getTitle()).toBe('Recuperar senha — AchaLocal');
+    });
+
+    it('should send a logged-in client to /dashboard', async () => {
+      saveValidSession();
+      await harness.navigateByUrl('/forgot-password');
+
+      expect(currentUrl()).toBe('/dashboard');
+    });
+
+    it('should be reached from "Esqueci minha senha" on /login', async () => {
+      await harness.navigateByUrl('/login');
+
+      findLink('Esqueci minha senha')?.click();
+      await harness.fixture.whenStable();
+
+      expect(currentUrl()).toBe('/forgot-password');
+    });
+  });
+
+  describe('password reset (e-mail link)', () => {
+    const clientHash = 'Uk3zq5g0UsLHl7rhilhDbw';
+    const keyHash = 'CH-TY4Xpckx0xu_7__zOzSt4y-uAcAPyxrx7-MUbu7s';
+    const linkUrl = `/${clientHash}/pass-recuvery/${keyHash}`;
+    const apiUrl = `http://test/api/v1/client/${clientHash}/pass-recuvery/${keyHash}`;
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    async function settleNavigation(): Promise<void> {
+      await new Promise((resolve) => setTimeout(resolve));
+      await harness.fixture.whenStable();
+    }
+
+    function expectNoSecretsInHistory(): void {
+      const location = TestBed.inject(Location) as SpyLocation;
+      for (const url of [location.path(), ...location.urlChanges]) {
+        expect(url).not.toContain(clientHash);
+        expect(url).not.toContain(keyHash);
+      }
+    }
+
+    function expectNoResetRequest(): void {
+      TestBed.inject(HttpTestingController).expectNone((request) =>
+        request.url.includes('pass-recuvery'),
+      );
+    }
+
+    async function submitNewPassword(): Promise<void> {
+      const inputs = harness.routeNativeElement?.querySelectorAll<HTMLInputElement>('input') ?? [];
+      for (const field of Array.from(inputs)) {
+        field.value = 'NovaSenha123';
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      harness.routeNativeElement?.querySelector('form')?.dispatchEvent(new Event('submit'));
+      harness.detectChanges();
+    }
+
+    for (const [label, hasSession] of [
+      ['without a session', false],
+      ['with a session', true],
+    ] as const) {
+      it(`should open /reset-password from the link ${label}`, async () => {
+        if (hasSession) {
+          saveValidSession();
+        }
+        await harness.navigateByUrl(linkUrl);
+
+        expect(currentUrl()).toBe('/reset-password');
+        expect(routeTag()).toBe('app-password-reset-page');
+        expect(harness.routeNativeElement?.querySelector('form')).not.toBeNull();
+        expect(TestBed.inject(Title).getTitle()).toBe('Redefinir senha — AchaLocal');
+        expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) !== null).toBe(hasSession);
+        expectNoResetRequest();
+      });
+    }
+
+    it('should keep the link out of the address on the first load', async () => {
+      const location = TestBed.inject(Location) as SpyLocation;
+      location.setInitialPath(linkUrl);
+
+      TestBed.inject(Router).initialNavigation();
+      await settleNavigation();
+
+      expect(currentUrl()).toBe('/reset-password');
+      expect(location.path()).toBe('/reset-password');
+      expectNoSecretsInHistory();
+    });
+
+    it('should keep the link out of the history on internal navigation', async () => {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      await harness.navigateByUrl('/chatbot');
+      await harness.navigateByUrl(linkUrl);
+      expectNoSecretsInHistory();
+
+      (TestBed.inject(Location) as SpyLocation).back();
+      await settleNavigation();
+      expect(currentUrl()).toBe('/chatbot');
+    });
+
+    it('should reset the password, end the session and reach /login', async () => {
+      TestBed.inject(Router).setUpLocationChangeListener();
+      await harness.navigateByUrl('/chatbot');
+      saveValidSession();
+      await harness.navigateByUrl(linkUrl);
+      const httpTesting = TestBed.inject(HttpTestingController);
+
+      await submitNewPassword();
+      const request = httpTesting.expectOne(apiUrl);
+      expect(request.request.method).toBe('PUT');
+      expect(request.request.headers.has('Authorization')).toBe(false);
+
+      vi.useFakeTimers();
+      request.flush({ success: true, message: 'Ok.' });
+      expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
+      await vi.advanceTimersByTimeAsync(3_000);
+      await vi.runOnlyPendingTimersAsync();
+      vi.useRealTimers();
+      await settleNavigation();
+      expect(currentUrl()).toBe('/login');
+
+      (TestBed.inject(Location) as SpyLocation).back();
+      await settleNavigation();
+      expect(currentUrl()).toBe('/chatbot');
+      expectNoResetRequest();
+    });
+
+    for (const [label, url] of [
+      ['a cut link', `/${clientHash}/pass-recuvery`],
+      ['a malformed link', `/a.b/pass-recuvery/${keyHash}`],
+      ['a direct visit', '/reset-password'],
+    ] as const) {
+      it(`should explain ${label} without calling the service`, async () => {
+        await harness.navigateByUrl(url);
+
+        expect(currentUrl()).toBe('/reset-password');
+        expect(harness.routeNativeElement?.textContent).toContain('Link inválido');
+        expect(harness.routeNativeElement?.querySelector('form')).toBeNull();
+        expectNoResetRequest();
+      });
+    }
+
+    for (const [label, hasSession, destination] of [
+      ['to /forgot-password', false, '/forgot-password'],
+      ['to /dashboard with a session', true, '/dashboard'],
+    ] as const) {
+      it(`should lead from an expired link ${label}`, async () => {
+        if (hasSession) {
+          saveValidSession();
+        }
+        await harness.navigateByUrl(linkUrl);
+        await submitNewPassword();
+        TestBed.inject(HttpTestingController)
+          .expectOne(apiUrl)
+          .flush(
+            { success: false, message: 'O link expirou.' },
+            { status: 410, statusText: 'Gone' },
+          );
+        await harness.fixture.whenStable();
+
+        expect(harness.routeNativeElement?.textContent).toContain('O link expirou.');
+        expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) !== null).toBe(hasSession);
+
+        findLink('pedir um novo link')?.click();
+        // Sem `whenStable`: no destino, o dashboard deixa a própria requisição pendente.
+        await new Promise((resolve) => setTimeout(resolve));
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(currentUrl()).toBe(destination);
+      });
+    }
   });
 
   function routeHeading(): string | undefined {

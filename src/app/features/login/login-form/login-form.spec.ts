@@ -154,6 +154,19 @@ describe('LoginForm', () => {
     });
   });
 
+  it('should offer "Esqueci minha senha" beside the button without touching the form', async () => {
+    const link = element.querySelector<HTMLAnchorElement>('.actions a');
+    expect(link?.textContent?.trim()).toBe('Esqueci minha senha');
+    expect(link?.getAttribute('href')).toBe('/forgot-password');
+
+    link?.click();
+    await settle();
+
+    expect(store.submit).not.toHaveBeenCalled();
+    expect(fieldError('email')).toBeUndefined();
+    expect(fieldError('password')).toBeUndefined();
+  });
+
   describe('falhas (US2)', () => {
     async function failWith(status: number, body: unknown): Promise<void> {
       await fillValid();

@@ -1,10 +1,9 @@
 import {
-  INVALID_EMAIL_TEXT,
   PASSWORD_MISSING_LETTER_TEXT,
   PASSWORD_MISSING_NUMBER_TEXT,
   PASSWORD_TOO_SHORT_TEXT,
-  REQUIRED_FIELD_TEXT,
-} from '../register-content';
+} from '../../../core/forms/password-rules';
+import { INVALID_EMAIL_TEXT, REQUIRED_FIELD_TEXT } from '../register-content';
 import { toFieldErrorMessage } from './registration-field-message';
 
 describe('toFieldErrorMessage', () => {

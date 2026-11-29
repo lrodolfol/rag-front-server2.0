@@ -54,6 +54,7 @@
     @if (store.isSubmitting()) {
       <mat-progress-spinner diameter="20" mode="indeterminate" [attr.aria-label]="submittingLabel" />
     }
+    <a mat-button [routerLink]="forgotPasswordLink">{{ forgotPasswordLabel }}</a>
     <button mat-flat-button type="submit" [disabled]="isLocked()">{{ submitLabel }}</button>
   </div>
 </form>

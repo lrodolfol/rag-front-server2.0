@@ -7,6 +7,11 @@ import { BUSINESS_EDIT_PAGE_TITLE } from './features/business-edit/business-edit
 import { BUSINESS_REGISTRATION_PAGE_TITLE } from './features/business-registration/business-registration-content';
 import { EMAIL_CONFIRMATION_PAGE_TITLE } from './features/email-confirmation/email-confirmation-content';
 import { LandingPage } from './features/landing/landing-page';
+import {
+  PASSWORD_RECOVERY_PAGE_TITLE,
+  PASSWORD_RESET_PAGE_TITLE,
+} from './features/password-recovery/password-recovery-content';
+import { passwordResetLinkGuard } from './features/password-recovery/reset/guards/password-reset-link.guard';
 
 export const routes: Routes = [
   {
@@ -96,6 +101,35 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/email-confirmation/email-confirmation-page').then(
         (module) => module.EmailConfirmationPage,
+      ),
+  },
+  {
+    path: AppPaths.forgotPassword,
+    title: PASSWORD_RECOVERY_PAGE_TITLE,
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/password-recovery/request/password-recovery-page').then(
+        (module) => module.PasswordRecoveryPage,
+      ),
+  },
+  {
+    // Link do e-mail: o guard guarda os dados e sempre redireciona para `reset-password`.
+    path: AppPaths.passwordResetLink,
+    canActivate: [passwordResetLinkGuard],
+    children: [],
+  },
+  {
+    path: AppPaths.incompletePasswordResetLink,
+    canActivate: [passwordResetLinkGuard],
+    children: [],
+  },
+  {
+    // Pública e sem `guestGuard`: o cliente logado também redefine a senha pelo link.
+    path: AppPaths.resetPassword,
+    title: PASSWORD_RESET_PAGE_TITLE,
+    loadComponent: () =>
+      import('./features/password-recovery/reset/password-reset-page').then(
+        (module) => module.PasswordResetPage,
       ),
   },
   ...DEV_ROUTES,

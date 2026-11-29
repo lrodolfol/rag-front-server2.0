@@ -19,6 +19,7 @@ export const EMAIL_LABEL = 'E-mail';
 export const PASSWORD_LABEL = 'Senha';
 
 export const SUBMIT_LABEL = 'entrar';
+export const FORGOT_PASSWORD_LABEL = 'Esqueci minha senha';
 export const SHOW_PASSWORD_LABEL = 'Mostrar senha';
 export const HIDE_PASSWORD_LABEL = 'Ocultar senha';
 export const SUBMITTING_LABEL = 'Entrando';
