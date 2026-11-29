@@ -5,17 +5,21 @@ import { API_BASE_URL } from '../config/api-base-url.token';
 import { AUTH_API_URL } from '../config/auth-api-url.token';
 import { AuthRedirectService } from './auth-redirect.service';
 import { AuthSessionService } from './auth-session.service';
+import { PUBLIC_REQUEST } from './public-request.context';
 
 /**
  * Inclui `Authorization` nas requisições à API de negócio e trata sessão expirada/401
  * (research R-02, contracts/access-control.md). O `/` final no prefixo evita casar `/api/v10`.
- * Fora do escopo (chat, login, cadastro, ícones) a requisição passa intacta.
+ * Fora do escopo (chat, login, cadastro, ícones) ou marcada com `PUBLIC_REQUEST`, a requisição
+ * passa intacta.
  */
 export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
   const apiBaseUrl = inject(API_BASE_URL);
   const authApiUrl = inject(AUTH_API_URL);
   const inScope =
-    request.url.startsWith(apiBaseUrl + '/') && !request.url.startsWith(authApiUrl + '/');
+    !request.context.get(PUBLIC_REQUEST) &&
+    request.url.startsWith(apiBaseUrl + '/') &&
+    !request.url.startsWith(authApiUrl + '/');
   if (!inScope) {
     return next(request);
   }

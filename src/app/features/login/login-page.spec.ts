@@ -10,6 +10,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { AUTH_SESSION_STORAGE_KEY } from '../../core/auth/auth-session.service';
+import { API_BASE_URL } from '../../core/config/api-base-url.token';
 import { AUTH_API_URL } from '../../core/config/auth-api-url.token';
 import { LoginPage } from './login-page';
 
@@ -44,6 +45,7 @@ describe('LoginPage', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: AUTH_API_URL, useValue: BASE_URL },
+        { provide: API_BASE_URL, useValue: 'http://api.test/api/v1' },
       ],
     });
     httpTesting = TestBed.inject(HttpTestingController);

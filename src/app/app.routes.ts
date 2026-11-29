@@ -5,6 +5,7 @@ import { AppPaths } from './core/routing/app-paths';
 import { DEV_ROUTES } from './dev/dev.routes';
 import { BUSINESS_EDIT_PAGE_TITLE } from './features/business-edit/business-edit-content';
 import { BUSINESS_REGISTRATION_PAGE_TITLE } from './features/business-registration/business-registration-content';
+import { EMAIL_CONFIRMATION_PAGE_TITLE } from './features/email-confirmation/email-confirmation-content';
 import { LandingPage } from './features/landing/landing-page';
 
 export const routes: Routes = [
@@ -78,6 +79,24 @@ export const routes: Routes = [
     path: AppPaths.deleteBusiness,
     pathMatch: 'full',
     redirectTo: AppPaths.dashboard,
+  },
+  {
+    // Link do e-mail de confirmação, montado pelo back-end (research R-01). Pública: sem guard.
+    path: AppPaths.emailConfirmation,
+    title: EMAIL_CONFIRMATION_PAGE_TITLE,
+    loadComponent: () =>
+      import('./features/email-confirmation/email-confirmation-page').then(
+        (module) => module.EmailConfirmationPage,
+      ),
+  },
+  {
+    // Link cortado sem o segredo: a página mostra "link inválido" sem chamar a API (FR-003).
+    path: AppPaths.incompleteEmailConfirmation,
+    title: EMAIL_CONFIRMATION_PAGE_TITLE,
+    loadComponent: () =>
+      import('./features/email-confirmation/email-confirmation-page').then(
+        (module) => module.EmailConfirmationPage,
+      ),
   },
   ...DEV_ROUTES,
 ];

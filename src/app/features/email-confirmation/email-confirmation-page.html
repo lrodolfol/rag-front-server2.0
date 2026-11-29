@@ -1,0 +1,77 @@
+<app-site-header [navigationItems]="navigationItems" />
+<main class="email-confirmation">
+  <section class="confirmation-block">
+    @switch (store.status()) {
+      @case ('confirming') {
+        <div class="state" role="status">
+          <mat-progress-spinner mode="indeterminate" diameter="40" aria-hidden="true" />
+          <p>{{ content.confirming }}</p>
+        </div>
+      }
+      @case ('confirmed') {
+        <div class="state" role="status">
+          <mat-icon class="state-icon" svgIcon="check" aria-hidden="true" />
+          <h1>{{ content.confirmedTitle }}</h1>
+          <p>{{ store.message() }}</p>
+          <p class="notice">{{ content.redirectNotice }}</p>
+          <div class="actions">
+            <button mat-flat-button type="button" (click)="store.goToLogin()">
+              <mat-icon svgIcon="login" aria-hidden="true" />
+              {{ content.loginLabel }}
+            </button>
+          </div>
+        </div>
+      }
+      @case ('already-confirmed') {
+        <div class="state" role="status">
+          <mat-icon class="state-icon" svgIcon="mail" aria-hidden="true" />
+          <h1>{{ content.alreadyConfirmedTitle }}</h1>
+          <p>{{ store.message() }}</p>
+          <div class="actions">
+            <button mat-flat-button type="button" (click)="store.goToLogin()">
+              <mat-icon svgIcon="login" aria-hidden="true" />
+              {{ content.loginLabel }}
+            </button>
+            <a mat-button [routerLink]="homeLink" [replaceUrl]="true">
+              <mat-icon svgIcon="home" aria-hidden="true" />
+              {{ content.homeLabel }}
+            </a>
+          </div>
+        </div>
+      }
+      @case ('invalid-link') {
+        <div class="state" role="alert">
+          <mat-icon class="state-icon is-error" svgIcon="mail" aria-hidden="true" />
+          <h1>{{ content.invalidLinkTitle }}</h1>
+          <p>{{ store.message() }}</p>
+          <div class="actions">
+            <button mat-stroked-button type="button" (click)="store.goToLogin()">
+              <mat-icon svgIcon="login" aria-hidden="true" />
+              {{ content.loginLabel }}
+            </button>
+            <a mat-button [routerLink]="homeLink" [replaceUrl]="true">
+              <mat-icon svgIcon="home" aria-hidden="true" />
+              {{ content.homeLabel }}
+            </a>
+          </div>
+        </div>
+      }
+      @case ('unavailable') {
+        <div class="state" role="alert">
+          <mat-icon class="state-icon is-error" svgIcon="mail" aria-hidden="true" />
+          <h1>{{ content.unavailableTitle }}</h1>
+          <p>{{ store.message() }}</p>
+          <div class="actions">
+            <button mat-flat-button type="button" (click)="store.confirm()">
+              {{ content.retryLabel }}
+            </button>
+            <a mat-button [routerLink]="homeLink" [replaceUrl]="true">
+              <mat-icon svgIcon="home" aria-hidden="true" />
+              {{ content.homeLabel }}
+            </a>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</main>
