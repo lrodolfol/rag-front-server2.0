@@ -1,0 +1,30 @@
+services:
+  # ---------- Produção: build + Nginx ----------
+  web:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: rag-front:prod
+    ports:
+      - "8080:80"
+    environment:
+      CHAT_API_UPSTREAM: ${CHAT_API_UPSTREAM:-http://host.docker.internal:8000}
+      API_UPSTREAM: ${API_UPSTREAM:-http://host.docker.internal:5170}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # ---------- Desenvolvimento: ng serve com hot reload ----------
+  web-dev:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: rag-front:dev
+    ports:
+      - "4200:4200"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.angular
