@@ -35,6 +35,15 @@ app-site-header {
   min-width: 0;
 }
 
+// Nome de uma palavra longa quebra em vez de gerar rolagem horizontal (FR-007).
+.greeting {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--app-color-primary);
+  overflow-wrap: anywhere;
+}
+
 h1 {
   margin: 0 0 4px;
   font-size: 1.75rem;

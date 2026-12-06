@@ -3,6 +3,10 @@
 **Consumidor**: `BusinessApiService.getClientBusiness(clientId: number)` →
 `Observable<ApiResponseDto<BusinessResponseDataDto>>`
 
+> **Atualização (feature 015)**: o 200 hoje traz `data.client` + `data.business`
+> (`ClientBusinessResponseDataDto`), e `data.client.name` passou a ser lido para a saudação do
+> `/dashboard`. Ver [client-summary-api.md](../../015-dashboard-client-greeting/contracts/client-summary-api.md).
+
 ## Requisição
 
 ```http

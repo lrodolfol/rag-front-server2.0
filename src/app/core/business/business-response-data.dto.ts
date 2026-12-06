@@ -16,7 +16,10 @@ export interface BusinessResponseDataDto {
   readonly updatedAt: string;
 }
 
-/** Cliente dono do negócio, devolvido junto em `GET {API_BASE_URL}/{clientId}/business`. Não é lido. */
+/**
+ * Cliente dono do negócio, devolvido junto em `GET {API_BASE_URL}/{clientId}/business`.
+ * Só `name` é lido (saudação da área do cliente, feature 015).
+ */
 export interface BusinessOwnerClientDto {
   readonly id: number;
   readonly name: string;

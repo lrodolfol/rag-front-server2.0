@@ -25,6 +25,7 @@ import {
   errorToBusinessDeletionResult,
   toBusinessDeletionResult,
 } from '../services/business-deletion-result.mapper';
+import { toClientFirstName } from '../services/client-greeting.mapper';
 
 const STATUS_BY_RESULT: Readonly<Record<BusinessLoadResult['kind'], DashboardStatus>> = {
   found: 'loaded',
@@ -32,8 +33,14 @@ const STATUS_BY_RESULT: Readonly<Record<BusinessLoadResult['kind'], DashboardSta
   invalid: 'failed',
 };
 
+/** Uma resposta do `GET` alimenta o negócio e o primeiro nome da saudação (feature 015). */
+interface DashboardLoad {
+  readonly result: BusinessLoadResult;
+  readonly clientFirstName: string | null;
+}
+
 /** Desfecho da exclusão: só um `DELETE` aceito leva ao `GET` de verificação (research R-03). */
-type DeletionOutcome = { deletion: 'failed' } | { deletion: 'deleted'; load: BusinessLoadResult };
+type DeletionOutcome = { deletion: 'failed' } | { deletion: 'deleted'; load: DashboardLoad };
 
 interface Feedback {
   readonly message: string;
@@ -63,11 +70,14 @@ export class DashboardStore {
 
   private readonly statusState = signal<DashboardStatus>('loading');
   private readonly businessState = signal<Business | null>(null);
+  /** Só em memória: nunca vai para storage nem para logs (FR-009). */
+  private readonly clientFirstNameState = signal<string | null>(null);
   private readonly deletionStatusState = signal<BusinessDeletionStatus>('idle');
   private requestInFlight = false;
 
   readonly status = this.statusState.asReadonly();
   readonly business = this.businessState.asReadonly();
+  readonly clientFirstName = this.clientFirstNameState.asReadonly();
   readonly deletionStatus = this.deletionStatusState.asReadonly();
 
   load(): void {
@@ -82,6 +92,7 @@ export class DashboardStore {
     this.requestInFlight = true;
     this.statusState.set('loading');
     this.businessState.set(null);
+    this.clientFirstNameState.set(null);
 
     this.fetchBusiness(session.clientId)
       .pipe(
@@ -125,11 +136,16 @@ export class DashboardStore {
     this.deleteBusiness(session.clientId);
   }
 
-  private fetchBusiness(clientId: number): Observable<BusinessLoadResult> {
+  private fetchBusiness(clientId: number): Observable<DashboardLoad> {
     return this.api.getClientBusiness(clientId).pipe(
-      map(toBusinessLoadResult),
+      map((response): DashboardLoad => ({
+        result: toBusinessLoadResult(response),
+        clientFirstName: toClientFirstName(response),
+      })),
       timeout(DASHBOARD_TIMEOUT_MS),
-      catchError((error: unknown) => of(errorToBusinessLoadResult(error))),
+      catchError((error: unknown) =>
+        of<DashboardLoad>({ result: errorToBusinessLoadResult(error), clientFirstName: null }),
+      ),
     );
   }
 
@@ -165,7 +181,7 @@ export class DashboardStore {
       return;
     }
     this.apply(outcome.load);
-    const feedback = FEEDBACK_BY_VERIFICATION[outcome.load.kind];
+    const feedback = FEEDBACK_BY_VERIFICATION[outcome.load.result.kind];
     if (feedback !== null) {
       this.notify(feedback);
     }
@@ -175,8 +191,9 @@ export class DashboardStore {
     this.snackbar.open(message, type, SNACKBAR_CLOSE_LABEL);
   }
 
-  private apply(result: BusinessLoadResult): void {
+  private apply({ result, clientFirstName }: DashboardLoad): void {
     this.businessState.set(result.kind === 'found' ? result.business : null);
+    this.clientFirstNameState.set(clientFirstName);
     this.statusState.set(STATUS_BY_RESULT[result.kind]);
   }
 }

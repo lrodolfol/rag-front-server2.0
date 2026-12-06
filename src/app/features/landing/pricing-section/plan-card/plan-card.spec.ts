@@ -27,8 +27,22 @@ describe('PlanCard', () => {
     expect(element.querySelector('h3')?.textContent?.trim()).toBe('Essencial');
   });
 
-  it('should render the monthly price formatted in Brazilian reais', () => {
-    const price = element.querySelector('.price')?.textContent?.replace(/ /g, ' ').trim();
+  it('should announce the price as the previous price to screen readers (C4)', () => {
+    expect(element.querySelector('.price .visually-hidden')?.textContent).toContain(
+      'preço anterior:',
+    );
+  });
+
+  it('should keep name, every benefit and the note visible (C6)', () => {
+    expect(element.querySelector('h3')?.textContent?.trim()).toBe(ESSENTIAL_PLAN.name);
+    expect(element.querySelectorAll('li').length).toBe(ESSENTIAL_PLAN.benefits.length);
+    expect(element.querySelector('.note')?.textContent?.trim()).toBe(
+      ESSENTIAL_PLAN.cancellationNote,
+    );
+  });
+
+  it('should render the monthly price formatted in Brazilian reais, struck through (C3)', () => {
+    const price = element.querySelector('.price s')?.textContent?.replace(/\s/g, ' ').trim();
     expect(price).toBe('R$ 9,99/mês');
   });
 

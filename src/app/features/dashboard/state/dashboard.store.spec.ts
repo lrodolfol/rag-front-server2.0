@@ -59,9 +59,7 @@ describe('DashboardStore', () => {
     injector = createEnvironmentInjector([DashboardStore], TestBed.inject(EnvironmentInjector));
     store = injector.get(DashboardStore);
     injectorDestroyed = false;
-    consoleSpies = (['error', 'warn', 'log'] as const).map((method) =>
-      vi.spyOn(console, method),
-    );
+    consoleSpies = (['error', 'warn', 'log'] as const).map((method) => vi.spyOn(console, method));
   });
 
   afterEach(() => {
@@ -170,6 +168,86 @@ describe('DashboardStore', () => {
     injector.destroy();
     injectorDestroyed = true;
     expect(request.cancelled).toBe(true);
+  });
+
+  describe('client first name', () => {
+    const CLIENT = { id: 42, name: 'Maria Silva' };
+    const FOUND_WITH_NAME = { ...FOUND_BODY, data: { ...FOUND_BODY.data, client: CLIENT } };
+    const NO_BUSINESS_WITH_NAME = { ...NO_BUSINESS_BODY, data: { client: CLIENT, business: null } };
+
+    it('should start without a first name', () => {
+      expect(store.clientFirstName()).toBeNull();
+    });
+
+    it('should keep the first name when the business is found', () => {
+      loadAndFlush(FOUND_WITH_NAME);
+      expect(store.status()).toBe('loaded');
+      expect(store.clientFirstName()).toBe('Maria');
+    });
+
+    it('should keep the first name when there is no business yet', () => {
+      loadAndFlush(NO_BUSINESS_WITH_NAME);
+      expect(store.status()).toBe('empty');
+      expect(store.clientFirstName()).toBe('Maria');
+    });
+
+    it('should keep the first name after the deletion is verified', () => {
+      loadAndFlush(FOUND_WITH_NAME);
+      store.requestDeletion();
+      store.confirmDeletion();
+      httpTesting
+        .expectOne({ method: 'DELETE', url: BUSINESS_URL })
+        .flush({ statusCode: 200, success: true, message: 'ok', data: null, error: null });
+      httpTesting.expectOne({ method: 'GET', url: BUSINESS_URL }).flush(NO_BUSINESS_WITH_NAME);
+
+      expect(store.status()).toBe('empty');
+      expect(store.clientFirstName()).toBe('Maria');
+    });
+
+    it('should stay null on HTTP 500', () => {
+      loadAndFlush({ success: false, message: 'Erro interno' }, 500);
+      expect(store.status()).toBe('failed');
+      expect(store.clientFirstName()).toBeNull();
+    });
+
+    it('should stay null on a network error', () => {
+      store.load();
+      httpTesting.expectOne(BUSINESS_URL).error(new ProgressEvent('error'), { status: 0 });
+      expect(store.status()).toBe('failed');
+      expect(store.clientFirstName()).toBeNull();
+    });
+
+    it('should stay null on timeout', () => {
+      vi.useFakeTimers();
+      store.load();
+      httpTesting.expectOne(BUSINESS_URL);
+      vi.advanceTimersByTime(DASHBOARD_TIMEOUT_MS);
+      expect(store.status()).toBe('failed');
+      expect(store.clientFirstName()).toBeNull();
+    });
+
+    it('should clear the first name while reloading', () => {
+      loadAndFlush(FOUND_WITH_NAME);
+      expect(store.clientFirstName()).toBe('Maria');
+
+      store.load();
+      expect(store.status()).toBe('loading');
+      expect(store.clientFirstName()).toBeNull();
+      httpTesting.expectOne(BUSINESS_URL).flush(FOUND_WITH_NAME);
+      expect(store.clientFirstName()).toBe('Maria');
+    });
+
+    const withoutName: readonly [string, object, string][] = [
+      ['found', FOUND_BODY, 'loaded'],
+      ['no business', NO_BUSINESS_BODY, 'empty'],
+    ];
+    for (const [label, body, status] of withoutName) {
+      it(`should keep the page valid without a name (${label})`, () => {
+        loadAndFlush(body);
+        expect(store.status()).toBe(status);
+        expect(store.clientFirstName()).toBeNull();
+      });
+    }
   });
 
   describe('deletion', () => {
@@ -400,7 +478,11 @@ describe('DashboardStore', () => {
 
       const verificationFailures: readonly [string, object, number][] = [
         ['HTTP 500', {}, 500],
-        ['invalid data', { ...FOUND_BODY, data: { client: { id: 42 }, business: { name: ' ' } } }, 200],
+        [
+          'invalid data',
+          { ...FOUND_BODY, data: { client: { id: 42 }, business: { name: ' ' } } },
+          200,
+        ],
       ];
       for (const [label, body, status] of verificationFailures) {
         it(`should go to failed without a snackbar when the GET fails with ${label} (FR-012)`, () => {
@@ -433,9 +515,7 @@ describe('DashboardStore', () => {
 
       it('should go back to idle without changes when the DELETE completes empty (401)', () => {
         loadAndFlush(FOUND_BODY);
-        vi.spyOn(TestBed.inject(BusinessApiService), 'deleteClientBusiness').mockReturnValue(
-          EMPTY,
-        );
+        vi.spyOn(TestBed.inject(BusinessApiService), 'deleteClientBusiness').mockReturnValue(EMPTY);
         store.requestDeletion();
         store.confirmDeletion();
 

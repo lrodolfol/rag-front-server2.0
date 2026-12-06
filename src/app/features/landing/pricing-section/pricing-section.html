@@ -1,4 +1,9 @@
 <section class="pricing" aria-labelledby="pricing-title">
-  <h2 id="pricing-title">Planos mensais</h2>
+  <h2 id="pricing-title">
+    <s>Planos mensais</s><span class="visually-hidden"> (cancelados)</span>
+  </h2>
   <app-plan-card [plan]="plan" />
+  <mat-card appearance="outlined" class="free-offer">
+    <p class="free-offer-label">{{ freeOfferLabel }}</p>
+  </mat-card>
 </section>

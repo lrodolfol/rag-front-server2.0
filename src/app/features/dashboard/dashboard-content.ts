@@ -14,6 +14,14 @@ export const DASHBOARD_TIMEOUT_MS = 30_000;
 
 export const DASHBOARD_HEADING = 'Meus negócios';
 export const DASHBOARD_SUBHEADING = 'Gerencie os negócios que você cadastrou no diretório.';
+
+/** Saudação sem nome disponível (FR-005). */
+export const GREETING_FALLBACK = 'Olá!';
+
+/** Saudação com o primeiro nome do cliente: "Olá, {primeiro nome}!" (FR-001). */
+export function greetingWithName(firstName: string): string {
+  return `Olá, ${firstName}!`;
+}
 export const NEW_BUSINESS_LABEL = 'Novo negócio';
 
 export const LOADING_TEXT = 'Carregando seus dados';

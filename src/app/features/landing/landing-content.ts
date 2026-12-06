@@ -58,6 +58,8 @@ export const ESSENTIAL_PLAN: Plan = {
   cancellationNote: 'cancele quando quiser',
 };
 
+export const FREE_OFFER_LABEL = 'Grátis';
+
 export const CLOSING_BENEFITS: readonly Benefit[] = [
   { label: 'Setup em 5 minutos', icon: 'bolt' },
   { label: 'Sem conhecimento técnico', icon: 'sentiment_satisfied' },

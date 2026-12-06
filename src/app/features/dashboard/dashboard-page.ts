@@ -40,6 +40,7 @@ import {
   DeleteBusinessDialogData,
 } from './delete-business-dialog/delete-business-dialog';
 import { BusinessDeletionStatus } from './models/business-deletion-status';
+import { toGreeting } from './services/client-greeting.mapper';
 import { DashboardStore } from './state/dashboard.store';
 
 @Component({
@@ -85,6 +86,14 @@ export class DashboardPage {
 
   /** "Novo negócio" só para quem ainda não tem negócio (1 negócio por cliente). */
   protected readonly showNewBusinessAction = computed(() => this.store.status() === 'empty');
+
+  /** Saudação só com os dados carregados (com ou sem negócio); nunca em carregando/erro (FR-003/FR-004). */
+  protected readonly greeting = computed(() => {
+    const status = this.store.status();
+    return status === 'loaded' || status === 'empty'
+      ? toGreeting(this.store.clientFirstName())
+      : null;
+  });
 
   constructor() {
     this.store.load();

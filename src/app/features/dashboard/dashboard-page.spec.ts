@@ -12,10 +12,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { authTokenInterceptor } from '../../core/auth/auth-token.interceptor';
-import {
-  AUTH_SESSION_STORAGE_KEY,
-  AuthSessionService,
-} from '../../core/auth/auth-session.service';
+import { AUTH_SESSION_STORAGE_KEY, AuthSessionService } from '../../core/auth/auth-session.service';
 import { API_BASE_URL } from '../../core/config/api-base-url.token';
 import { AUTH_API_URL } from '../../core/config/auth-api-url.token';
 import { DASHBOARD_TIMEOUT_MS } from './dashboard-content';
@@ -81,9 +78,7 @@ describe('DashboardPage', () => {
     });
     TestBed.inject(AuthSessionService).save(VALID_SESSION);
     httpTesting = TestBed.inject(HttpTestingController);
-    consoleSpies = (['error', 'warn', 'log'] as const).map((method) =>
-      vi.spyOn(console, method),
-    );
+    consoleSpies = (['error', 'warn', 'log'] as const).map((method) => vi.spyOn(console, method));
   });
 
   afterEach(() => {
@@ -213,9 +208,7 @@ describe('DashboardPage', () => {
         expect(empty?.textContent).toContain(
           'Cadastre seu primeiro negócio para aparecer no chatbot.',
         );
-        expect(findByText('a', 'Cadastrar agora')?.getAttribute('href')).toBe(
-          '/dashboard/new',
-        );
+        expect(findByText('a', 'Cadastrar agora')?.getAttribute('href')).toBe('/dashboard/new');
         expect(newBusinessButton()?.getAttribute('href')).toBe('/dashboard/new');
       });
     }
@@ -341,6 +334,100 @@ describe('DashboardPage', () => {
     it('should show the chatbot card with the business loaded', async () => {
       await respond(await open(), FOUND_BODY);
       expectChatbotCard();
+    });
+  });
+
+  describe('greeting', () => {
+    const CLIENT = { id: 42, name: 'Maria Silva' };
+    const FOUND_WITH_NAME = { ...FOUND_BODY, data: { ...FOUND_BODY.data, client: CLIENT } };
+    const NO_BUSINESS_WITH_NAME = { ...NO_BUSINESS_BODY, data: { client: CLIENT, business: null } };
+
+    function greeting(): HTMLElement | null {
+      return element.querySelector('.greeting');
+    }
+
+    function withName(name: unknown): object {
+      return { ...FOUND_BODY, data: { ...FOUND_BODY.data, client: { id: 42, name } } };
+    }
+
+    function expectNoBrokenText(): void {
+      const text = element.textContent ?? '';
+      expect(text).not.toContain('Olá, !');
+      expect(text).not.toContain('null');
+      expect(text).not.toContain('undefined');
+    }
+
+    const loaded: readonly [string, object][] = [
+      ['the business is found', FOUND_WITH_NAME],
+      ['there is no business yet', NO_BUSINESS_WITH_NAME],
+    ];
+    for (const [label, body] of loaded) {
+      it(`should greet with the first name when ${label}`, async () => {
+        const request = await open();
+        await respond(request, body);
+
+        expect(greeting()?.textContent?.trim()).toBe('Olá, Maria!');
+        expectNoBrokenText();
+      });
+    }
+
+    it('should place the greeting before the heading inside the titles', async () => {
+      const request = await open();
+      await respond(request, FOUND_WITH_NAME);
+
+      const titles = element.querySelector('.titles');
+      expect(titles?.firstElementChild?.classList.contains('greeting')).toBe(true);
+      expect(greeting()?.nextElementSibling?.tagName).toBe('H1');
+      expect(titles?.querySelector('h1')?.textContent?.trim()).toBe('Meus negócios');
+    });
+
+    it('should use only the first word of a name with extra spaces', async () => {
+      const request = await open();
+      await respond(request, withName('  Ana   Paula Souza '));
+      expect(greeting()?.textContent?.trim()).toBe('Olá, Ana!');
+    });
+
+    it('should not greet while loading', async () => {
+      const request = await open();
+      expect(spinner()).not.toBeNull();
+      expect(greeting()).toBeNull();
+      await respond(request, FOUND_WITH_NAME);
+    });
+
+    it('should not greet with the load error and greet after a successful retry', async () => {
+      const request = await open();
+      await respond(request, {}, 500);
+      expect(alert()).not.toBeNull();
+      expect(greeting()).toBeNull();
+
+      retryButton()?.click();
+      await settle();
+      expect(greeting()).toBeNull();
+      await respond(httpTesting.expectOne(BUSINESS_URL), FOUND_WITH_NAME);
+      expect(greeting()?.textContent?.trim()).toBe('Olá, Maria!');
+    });
+
+    const withoutName: readonly [string, object][] = [
+      ['the name is missing', FOUND_BODY],
+      ['the name is blank', withName('   ')],
+      ['the name is null', withName(null)],
+    ];
+    for (const [label, body] of withoutName) {
+      it(`should greet without a name when ${label}`, async () => {
+        const request = await open();
+        await respond(request, body);
+
+        expect(greeting()?.textContent?.trim()).toBe('Olá!');
+        expectNoBrokenText();
+      });
+    }
+
+    it('should not keep the name in the stored session', async () => {
+      const request = await open();
+      await respond(request, FOUND_WITH_NAME);
+
+      expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY)).not.toContain('Maria');
+      expect(localStorage.length).toBe(0);
     });
   });
 

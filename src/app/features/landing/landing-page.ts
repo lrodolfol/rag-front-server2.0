@@ -7,7 +7,6 @@ import { HowItWorksSection } from './how-it-works-section/how-it-works-section';
 import { LANDING_NAVIGATION_ITEMS } from './landing-content';
 import { PricingSection } from './pricing-section/pricing-section';
 import { SiteFooter } from './site-footer/site-footer';
-import { WhyBetterSection } from './why-better-section/why-better-section';
 
 @Component({
   selector: 'app-landing-page',
@@ -15,7 +14,6 @@ import { WhyBetterSection } from './why-better-section/why-better-section';
     SiteHeader,
     HeroSection,
     HowItWorksSection,
-    WhyBetterSection,
     PricingSection,
     ClosingCallSection,
     SiteFooter,

@@ -1,6 +1,9 @@
 <mat-card appearance="outlined" class="card">
   <h3>{{ plan().name }}</h3>
-  <p class="price">{{ price() | currency: 'BRL' : 'symbol' : '1.2-2' }}/mês</p>
+  <p class="price">
+    <span class="visually-hidden">preço anterior: </span
+    ><s>{{ price() | currency: 'BRL' : 'symbol' : '1.2-2' }}/mês</s>
+  </p>
   <ul>
     @for (benefit of plan().benefits; track benefit) {
       <li>

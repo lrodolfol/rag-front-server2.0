@@ -23,17 +23,21 @@ describe('LandingPage', () => {
     expect(children).toEqual(['app-site-header', 'main', 'app-site-footer']);
   });
 
-  it('should render the five content sections inside main in the model order (SC-001)', () => {
+  it('should render the four content sections inside main in the model order (SC-001)', () => {
     const sections = Array.from(element.querySelector('main')?.children ?? []).map((child) =>
       child.tagName.toLowerCase(),
     );
     expect(sections).toEqual([
       'app-hero-section',
       'app-how-it-works-section',
-      'app-why-better-section',
       'app-pricing-section',
       'app-closing-call-section',
     ]);
+  });
+
+  it('should not render the "Por que é melhor que o Google?" section (FR-001)', () => {
+    expect(element.querySelector('app-why-better-section')).toBeNull();
+    expect(element.textContent).not.toContain('Por que é melhor que o Google?');
   });
 
   it('should show "registrar" right after "testar chatbot" in the header, linking to /register', () => {
