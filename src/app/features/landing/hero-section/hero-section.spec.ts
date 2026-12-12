@@ -42,9 +42,9 @@ describe('HeroSection', () => {
     );
   });
 
-  it('should link the primary action to business registration', () => {
+  it('should link the primary action to account registration (FR-001)', () => {
     const link = findLink('cadastrar meu negócio');
-    expect(link.getAttribute('href')).toBe('/cadastrar-negocio');
+    expect(link.getAttribute('href')).toBe('/register');
     expect(link.hasAttribute('mat-flat-button')).toBe(true);
     expect(link.querySelector('mat-icon[svgIcon="add_business"]')).not.toBeNull();
   });

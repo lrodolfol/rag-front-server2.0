@@ -37,3 +37,5 @@ export const TYPING_INDICATOR_LABEL = 'AchaLocalBot está digitando';
 export const MESSAGE_INPUT_LABEL = 'Digite sua pergunta';
 export const SEND_BUTTON_LABEL = 'Enviar mensagem';
 export const CONVERSATION_LABEL = 'Conversa com o AchaLocalBot';
+
+export const WHATSAPP_INVITE_TEXT = 'Continue suas perguntas pelo WhatsApp:';

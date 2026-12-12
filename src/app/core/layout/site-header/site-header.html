@@ -1,18 +1,61 @@
 <header>
   <mat-toolbar class="toolbar">
-    <div class="container">
+    <div class="container" [class.container--compact]="isCompact()">
       <a class="brand" [routerLink]="homeLink" (click)="scrollToTop()">
         <mat-icon svgIcon="storefront" aria-hidden="true" />
         AchaLocal
       </a>
       <span class="spacer"></span>
-      @for (item of navigationItems(); track item.path) {
-        <a mat-button [routerLink]="toRouterLink(item.path)">
-          <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
-          {{ item.label }}
-        </a>
+      @if (!isCompact()) {
+        @for (item of navigationItems(); track item.path) {
+          <a mat-button class="bar-link" [routerLink]="toRouterLink(item.path)">
+            <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+            {{ item.label }}
+          </a>
+        }
+        @for (action of actions(); track action.id) {
+          <button
+            mat-button
+            class="bar-link"
+            type="button"
+            (click)="actionSelected.emit(action.id)"
+          >
+            <mat-icon [svgIcon]="action.icon" aria-hidden="true" />
+            {{ action.label }}
+          </button>
+        }
+      } @else {
+        @for (item of split().pinned; track item.path) {
+          <a mat-button class="bar-link" [routerLink]="toRouterLink(item.path)">
+            <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+            {{ item.label }}
+          </a>
+        }
+        @if (hasCollapsedEntries()) {
+          <button
+            mat-icon-button
+            type="button"
+            [matMenuTriggerFor]="collapsedMenu"
+            [attr.aria-label]="menuButtonLabel"
+          >
+            <mat-icon svgIcon="menu" aria-hidden="true" />
+          </button>
+          <mat-menu #collapsedMenu="matMenu" xPosition="before">
+            @for (item of split().collapsed; track item.path) {
+              <a mat-menu-item [routerLink]="toRouterLink(item.path)">
+                <mat-icon [svgIcon]="item.icon" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </a>
+            }
+            @for (action of actions(); track action.id) {
+              <button mat-menu-item type="button" (click)="actionSelected.emit(action.id)">
+                <mat-icon [svgIcon]="action.icon" aria-hidden="true" />
+                <span>{{ action.label }}</span>
+              </button>
+            }
+          </mat-menu>
+        }
       }
-      <ng-content />
     </div>
   </mat-toolbar>
   <mat-divider />

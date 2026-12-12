@@ -1,3 +1,4 @@
+import { HeaderAction } from '../../core/layout/header-action';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
@@ -9,6 +10,12 @@ export const DASHBOARD_NAVIGATION_ITEMS: readonly NavigationItem[] = [
 ];
 
 export const SIGN_OUT_LABEL = 'Sair';
+
+export const SIGN_OUT_HEADER_ACTION: HeaderAction = {
+  id: 'sign-out',
+  label: SIGN_OUT_LABEL,
+  icon: 'logout',
+};
 
 export const DASHBOARD_TIMEOUT_MS = 30_000;
 

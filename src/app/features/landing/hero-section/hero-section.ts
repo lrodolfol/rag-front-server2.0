@@ -20,6 +20,6 @@ const heroImageLoader = (config: ImageLoaderConfig): string =>
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroSection {
-  protected readonly registerBusinessLink = toRouterLink(AppPaths.registerBusiness);
+  protected readonly registerLink = toRouterLink(AppPaths.register);
   protected readonly chatbotLink = toRouterLink(AppPaths.chatbot);
 }

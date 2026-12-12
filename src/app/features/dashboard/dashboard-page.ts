@@ -18,6 +18,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { AuthRedirectService } from '../../core/auth/auth-redirect.service';
+import { HeaderAction } from '../../core/layout/header-action';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { SiteHeader } from '../../core/layout/site-header/site-header';
 import { AppPaths, toRouterLink } from '../../core/routing/app-paths';
@@ -32,7 +33,7 @@ import {
   LOADING_TEXT,
   NEW_BUSINESS_LABEL,
   RETRY_LABEL,
-  SIGN_OUT_LABEL,
+  SIGN_OUT_HEADER_ACTION,
 } from './dashboard-content';
 import {
   DELETE_BUSINESS_DIALOG_TITLE_ID,
@@ -75,13 +76,13 @@ export class DashboardPage {
   private deleteDialogRef: MatDialogRef<DeleteBusinessDialog> | null = null;
 
   protected readonly navigationItems: readonly NavigationItem[] = DASHBOARD_NAVIGATION_ITEMS;
+  protected readonly headerActions: readonly HeaderAction[] = [SIGN_OUT_HEADER_ACTION];
   protected readonly heading = DASHBOARD_HEADING;
   protected readonly subheading = DASHBOARD_SUBHEADING;
   protected readonly newBusinessLabel = NEW_BUSINESS_LABEL;
   protected readonly loadingText = LOADING_TEXT;
   protected readonly loadErrorText = LOAD_ERROR_TEXT;
   protected readonly retryLabel = RETRY_LABEL;
-  protected readonly signOutLabel = SIGN_OUT_LABEL;
   protected readonly newBusinessLink = toRouterLink(AppPaths.newBusiness);
 
   /** "Novo negócio" só para quem ainda não tem negócio (1 negócio por cliente). */

@@ -55,4 +55,29 @@ describe('HowItWorksSection', () => {
   it('should render the chat simulation', () => {
     expect(element.querySelector('app-chat-simulation')).not.toBeNull();
   });
+
+  describe('bloco do WhatsApp', () => {
+    function channel(): HTMLElement {
+      return element.querySelector('.whatsapp-channel') as HTMLElement;
+    }
+
+    it('should be the last block of the container, after the natural language block', () => {
+      const container = element.querySelector('.container') as HTMLElement;
+      expect(channel()).not.toBeNull();
+      expect(container.lastElementChild).toBe(channel());
+      expect(channel().previousElementSibling?.classList.contains('natural-language')).toBe(true);
+    });
+
+    it('should render the title and the text', () => {
+      expect(channel().querySelector('h3')?.textContent?.trim()).toBe('Prefere o WhatsApp?');
+      expect(channel().querySelector('p')?.textContent?.trim()).toBe(
+        'Mande sua pergunta para o nosso número e receba as indicações direto no seu celular.',
+      );
+    });
+
+    it('should link to the WhatsApp chat', () => {
+      const link = channel().querySelector('app-whatsapp-link a.whatsapp-link');
+      expect(link?.getAttribute('href')).toBe('https://wa.me/553591743986');
+    });
+  });
 });

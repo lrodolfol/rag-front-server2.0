@@ -1,0 +1,10 @@
+<a
+  class="whatsapp-link"
+  [href]="contact.chatLink"
+  target="_blank"
+  rel="noopener noreferrer"
+  [attr.aria-label]="accessibleLabel"
+>
+  <mat-icon svgIcon="chat" aria-hidden="true" />
+  <span>{{ contact.displayNumber }}</span>
+</a>

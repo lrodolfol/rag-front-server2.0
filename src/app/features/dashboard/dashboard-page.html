@@ -1,9 +1,8 @@
-<app-site-header [navigationItems]="navigationItems">
-  <button mat-button type="button" (click)="signOut()">
-    <mat-icon svgIcon="logout" aria-hidden="true" />
-    {{ signOutLabel }}
-  </button>
-</app-site-header>
+<app-site-header
+  [navigationItems]="navigationItems"
+  [actions]="headerActions"
+  (actionSelected)="signOut()"
+/>
 <main class="dashboard">
   <div class="container">
     <div class="section-header">

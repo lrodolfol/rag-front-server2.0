@@ -8,7 +8,7 @@ import { Plan } from './models/plan';
 export const LANDING_NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { label: 'testar chatbot', icon: 'chat', path: AppPaths.chatbot },
   { label: 'registrar', icon: 'person_add', path: AppPaths.register },
-  { label: 'login', icon: 'login', path: AppPaths.login },
+  { label: 'login', icon: 'login', path: AppPaths.login, alwaysVisible: true },
 ];
 
 export const HOW_IT_WORKS_STEPS: readonly HowItWorksStep[] = [
@@ -67,3 +67,7 @@ export const CLOSING_BENEFITS: readonly Benefit[] = [
 ];
 
 export const CONTACT_EMAIL = 'contato@tinosnegocios.com.br';
+
+export const WHATSAPP_CHANNEL_TITLE = 'Prefere o WhatsApp?';
+export const WHATSAPP_CHANNEL_TEXT =
+  'Mande sua pergunta para o nosso número e receba as indicações direto no seu celular.';

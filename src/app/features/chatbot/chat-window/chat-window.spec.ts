@@ -90,4 +90,84 @@ describe('ChatWindow', () => {
       httpTesting.expectNone(URL);
     });
   });
+
+  describe('convite para o WhatsApp', () => {
+    function invites(): NodeListOf<Element> {
+      return element.querySelectorAll('app-chat-whatsapp-invite');
+    }
+
+    async function send(text: string): Promise<void> {
+      TestBed.inject(ChatSessionStore).send(text);
+      await fixture.whenStable();
+    }
+
+    async function respond(
+      body: string,
+      options?: { status: number; statusText: string },
+    ): Promise<void> {
+      httpTesting.expectOne(URL).flush(body, options);
+      await fixture.whenStable();
+    }
+
+    function blockedHint(): string | undefined {
+      return element.querySelector('app-chat-composer .blocked-hint')?.textContent?.trim();
+    }
+
+    it('should not show the invite before the first message', () => {
+      expect(invites().length).toBe(0);
+    });
+
+    it('should not show the invite while waiting', async () => {
+      await send('oi');
+      expect(invites().length).toBe(0);
+      httpTesting.expectOne(URL);
+    });
+
+    it('should not show the invite after a successful answer', async () => {
+      await send('oi');
+      await respond('data: {"message":"resposta"}');
+      expect(invites().length).toBe(0);
+    });
+
+    it('should not show the invite when there is no result', async () => {
+      await send('oi');
+      await respond('');
+      expect(invites().length).toBe(0);
+    });
+
+    it('should not show the invite after a server error', async () => {
+      await send('oi');
+      await respond('{"detail":"x"}', { status: 500, statusText: 'Server Error' });
+      expect(invites().length).toBe(0);
+      expect(textarea().disabled).toBe(false);
+    });
+
+    it('should not show the invite after a network failure', async () => {
+      await send('oi');
+      httpTesting.expectOne(URL).error(new ProgressEvent('error'));
+      await fixture.whenStable();
+      expect(invites().length).toBe(0);
+    });
+
+    for (const body of ['{"message":"Limite."}', '']) {
+      it(`should show the invite once in the footer, before the composer, on a 429 (body "${body}")`, async () => {
+        await send('oi');
+        await respond(body, { status: 429, statusText: 'Too Many Requests' });
+
+        expect(invites().length).toBe(1);
+        const invite = invites()[0];
+        expect(invite.parentElement?.classList.contains('footer')).toBe(true);
+        expect(invite.nextElementSibling?.tagName.toLowerCase()).toBe('app-chat-composer');
+        expect(invite.querySelector('a.whatsapp-link')?.getAttribute('href')).toBe(
+          'https://wa.me/553591743986',
+        );
+
+        expect(element.querySelector('app-chat-message-bubble')).not.toBeNull();
+        expect(blockedHint()).toBe(
+          'Limite de mensagens atingido. Recarregue a página mais tarde para continuar.',
+        );
+        expect(textarea().disabled).toBe(true);
+      });
+    }
+  });
 });

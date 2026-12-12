@@ -18,6 +18,11 @@
   padding-inline: 16px;
 }
 
+.container--compact {
+  gap: 4px;
+  padding-inline: 8px;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -26,6 +31,8 @@
   font-size: 1.25rem;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 
   mat-icon {
     color: var(--app-color-primary);
@@ -34,4 +41,8 @@
 
 .spacer {
   flex: 1 1 auto;
+}
+
+.bar-link {
+  white-space: nowrap;
 }

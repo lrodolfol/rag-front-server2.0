@@ -8,6 +8,9 @@
         (suggestionSelected)="store.send($event)"
       />
     }
+    @if (store.isBlocked()) {
+      <app-chat-whatsapp-invite />
+    }
     <app-chat-composer
       [disabled]="!store.canSend()"
       [blockedHint]="blockedHint()"

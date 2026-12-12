@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.whatsapp-invite {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--app-color-warning-bg);
+  color: var(--app-color-warning-text);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}

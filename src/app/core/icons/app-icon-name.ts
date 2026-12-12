@@ -25,6 +25,7 @@ export const APP_ICON_NAMES = [
   'grid_view',
   'arrow_back',
   'save',
+  'menu',
 ] as const;
 
 export type AppIconName = (typeof APP_ICON_NAMES)[number];

@@ -1,0 +1,18 @@
+:host {
+  display: inline-block;
+}
+
+.whatsapp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--app-color-primary);
+  font-weight: 600;
+  white-space: nowrap;
+
+  mat-icon {
+    width: 1.25em;
+    height: 1.25em;
+    font-size: 1.25em;
+  }
+}
