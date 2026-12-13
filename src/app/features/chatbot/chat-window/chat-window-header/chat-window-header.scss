@@ -19,8 +19,14 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
+  flex-shrink: 0;
   background: var(--app-color-on-primary);
-  color: var(--app-color-primary);
+}
+
+.avatar-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
 }
 
 .identity {

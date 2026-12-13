@@ -7,6 +7,7 @@ import { MatIconTestingModule } from '@angular/material/icon/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { provideRouter } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
+import { BRAND_LOGO_PATH, BRAND_NAME } from '../../branding/brand';
 import { AppPaths } from '../../routing/app-paths';
 import { HeaderAction, HeaderActionId } from '../header-action';
 import { NavigationItem } from '../navigation-item';
@@ -16,6 +17,20 @@ const CHATBOT_ITEMS: readonly NavigationItem[] = [
   { label: 'início', icon: 'home', path: AppPaths.home },
   { label: 'cadastrar', icon: 'add_business', path: AppPaths.registerBusiness },
 ];
+
+/** A marca mostra o logo oficial decorativo (32×32) ao lado do nome, sem o ícone antigo. */
+function expectOfficialBrandLogo(brand: HTMLAnchorElement): void {
+  const logos = brand.querySelectorAll('img.brand-logo');
+  expect(logos.length).toBe(1);
+  const logo = logos[0];
+  expect(logo.getAttribute('src')).toBe(BRAND_LOGO_PATH);
+  expect(logo.hasAttribute('alt')).toBe(true);
+  expect(logo.getAttribute('alt')).toBe('');
+  expect(logo.getAttribute('width')).toBe('32');
+  expect(logo.getAttribute('height')).toBe('32');
+  expect(brand.querySelector('mat-icon[svgIcon="storefront"]')).toBeNull();
+  expect(brand.textContent?.trim()).toBe(BRAND_NAME);
+}
 
 const LANDING_ITEMS: readonly NavigationItem[] = [
   { label: 'testar chatbot', icon: 'chat', path: AppPaths.chatbot },
@@ -101,18 +116,17 @@ describe('SiteHeader', () => {
   describe('wide layout', () => {
     it('should render the brand linking to the home page', async () => {
       await render(LANDING_ITEMS);
-      const brand = findLink('AchaLocal');
+      const brand = findLink('recomenda eu!');
       expect(element.querySelector('header')).not.toBeNull();
       expect(brand.getAttribute('href')).toBe('/');
-      const icon = brand.querySelector('mat-icon[svgIcon="storefront"]');
-      expect(icon?.getAttribute('aria-hidden')).toBe('true');
+      expectOfficialBrandLogo(brand);
     });
 
     it('should scroll to the top when the brand is clicked', async () => {
       await render(LANDING_ITEMS);
       const scroller = TestBed.inject(ViewportScroller);
       const scrollSpy = vi.spyOn(scroller, 'scrollToPosition');
-      findLink('AchaLocal').click();
+      findLink('recomenda eu!').click();
       expect(scrollSpy).toHaveBeenCalledWith([0, 0]);
     });
 
@@ -190,9 +204,9 @@ describe('SiteHeader', () => {
 
     it('should keep the brand linking to the home page and scrolling to the top', async () => {
       await render(LANDING_ITEMS);
-      const brand = findLink('AchaLocal');
+      const brand = findLink('recomenda eu!');
       expect(brand.getAttribute('href')).toBe('/');
-      expect(brand.querySelector('mat-icon[svgIcon="storefront"]')).not.toBeNull();
+      expectOfficialBrandLogo(brand);
       const scrollSpy = vi.spyOn(TestBed.inject(ViewportScroller), 'scrollToPosition');
       brand.click();
       expect(scrollSpy).toHaveBeenCalledWith([0, 0]);

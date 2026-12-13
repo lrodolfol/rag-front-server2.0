@@ -9,3 +9,14 @@ p {
   text-align: center;
   color: var(--app-color-on-surface-variant);
 }
+
+p a {
+  color: var(--app-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+p a:hover,
+p a:focus-visible {
+  text-decoration: underline;
+}

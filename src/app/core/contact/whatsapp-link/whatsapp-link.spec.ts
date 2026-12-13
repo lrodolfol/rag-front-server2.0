@@ -25,7 +25,7 @@ describe('WhatsAppLink', () => {
 
   it('should describe the link for assistive technologies', () => {
     expect(link.getAttribute('aria-label')).toBe(
-      'Abrir conversa no WhatsApp do Acha Local: (35) 9174-3986',
+      'Abrir conversa no WhatsApp do recomenda eu! (35) 9174-3986',
     );
   });
 

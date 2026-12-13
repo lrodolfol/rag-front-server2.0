@@ -1,4 +1,13 @@
 <footer>
   <mat-divider />
-  <p>© {{ currentYear }} AchaLocal — diretório local com IA</p>
+  <p>
+    © {{ currentYear }} {{ brandName }} — um projeto da
+    <a
+      [href]="ownerCompany.websiteUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="ownerCompany.name + ' (abre em nova aba)'"
+      >{{ ownerCompany.name }}</a
+    >
+  </p>
 </footer>

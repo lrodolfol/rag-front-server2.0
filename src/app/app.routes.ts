@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { guestGuard } from './core/auth/guest.guard';
+import { BRAND_NAME } from './core/branding/brand';
 import { AppPaths } from './core/routing/app-paths';
 import { DEV_ROUTES } from './dev/dev.routes';
 import { BUSINESS_EDIT_PAGE_TITLE } from './features/business-edit/business-edit-content';
@@ -17,7 +18,7 @@ export const routes: Routes = [
   {
     path: AppPaths.home,
     pathMatch: 'full',
-    title: 'AchaLocal — diretório local com IA',
+    title: `${BRAND_NAME} — diretório local com IA`,
     // Carregamento imediato (não lazy): é a página de entrada e evita uma ida extra à rede antes do LCP (SC-003).
     component: LandingPage,
   },
@@ -29,26 +30,26 @@ export const routes: Routes = [
   },
   {
     path: AppPaths.chatbot,
-    title: 'Chatbot — AchaLocal',
+    title: `Chatbot — ${BRAND_NAME}`,
     loadComponent: () =>
       import('./features/chatbot/chatbot-page').then((module) => module.ChatbotPage),
   },
   {
     path: AppPaths.register,
-    title: 'Cadastro — AchaLocal',
+    title: `Cadastro — ${BRAND_NAME}`,
     canActivate: [guestGuard],
     loadComponent: () =>
       import('./features/register/register-page').then((module) => module.RegisterPage),
   },
   {
     path: AppPaths.login,
-    title: 'Login — AchaLocal',
+    title: `Login — ${BRAND_NAME}`,
     canActivate: [guestGuard],
     loadComponent: () => import('./features/login/login-page').then((module) => module.LoginPage),
   },
   {
     path: AppPaths.dashboard,
-    title: 'Meus negócios — AchaLocal',
+    title: `Meus negócios — ${BRAND_NAME}`,
     canActivate: [authGuard],
     loadComponent: () =>
       import('./features/dashboard/dashboard-page').then((module) => module.DashboardPage),

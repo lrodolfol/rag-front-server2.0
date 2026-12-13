@@ -101,13 +101,13 @@ describe('LoginPage', () => {
     expect(links.map((link) => link.textContent?.trim())).toEqual(['início']);
     expect(links[0]?.getAttribute('href')).toBe('/');
     const brand = element.querySelector<HTMLAnchorElement>('app-site-header a.brand');
-    expect(brand?.textContent).toContain('AchaLocal');
+    expect(brand?.textContent).toContain('recomenda eu!');
     expect(brand?.getAttribute('href')).toBe('/');
   });
 
   it('should show the heading, subtitle, fields and button', () => {
     expect(element.querySelector('h1')?.textContent?.trim()).toBe('Acesse sua conta');
-    expect(element.textContent).toContain('Gerencie seus negócios no AchaLocal.');
+    expect(element.textContent).toContain('Gerencie seus negócios no recomenda eu!');
     expect(input('email')).not.toBeNull();
     expect(input('password')).not.toBeNull();
     expect(element.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('entrar');

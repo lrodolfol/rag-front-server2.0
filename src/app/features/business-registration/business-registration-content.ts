@@ -3,7 +3,9 @@
  * Os comuns ao cadastro e à edição ficam em `../business-form/business-form-content.ts`.
  */
 
-export const BUSINESS_REGISTRATION_PAGE_TITLE = 'Novo negócio — AchaLocal';
+import { BRAND_NAME } from '../../core/branding/brand';
+
+export const BUSINESS_REGISTRATION_PAGE_TITLE = `Novo negócio — ${BRAND_NAME}`;
 
 export const BUSINESS_REGISTRATION_TIMEOUT_MS = 30_000;
 

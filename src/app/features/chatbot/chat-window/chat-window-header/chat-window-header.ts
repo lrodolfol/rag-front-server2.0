@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { MatIcon } from '@angular/material/icon';
+import { BRAND_LOGO_PATH } from '../../../../core/branding/brand';
 import { ASSISTANT_NAME, ASSISTANT_STATUS_TEXT } from '../../chatbot-content';
 
 @Component({
   selector: 'app-chat-window-header',
-  imports: [MatIcon],
   templateUrl: './chat-window-header.html',
   styleUrl: './chat-window-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,4 +11,5 @@ import { ASSISTANT_NAME, ASSISTANT_STATUS_TEXT } from '../../chatbot-content';
 export class ChatWindowHeader {
   protected readonly assistantName = ASSISTANT_NAME;
   protected readonly statusText = ASSISTANT_STATUS_TEXT;
+  protected readonly logoPath = BRAND_LOGO_PATH;
 }

@@ -89,7 +89,7 @@ describe('RegisterPage', () => {
     expect(links.map((link) => link.getAttribute('href'))).toEqual(['/']);
     expect(links[0]?.querySelector('mat-icon')?.getAttribute('data-mat-icon-name')).toBe('home');
     const brand = element.querySelector<HTMLAnchorElement>('app-site-header a.brand');
-    expect(brand?.textContent).toContain('AchaLocal');
+    expect(brand?.textContent).toContain('recomenda eu!');
     expect(brand?.getAttribute('href')).toBe('/');
   });
 

@@ -1,7 +1,8 @@
+import { BRAND_NAME } from '../../core/branding/brand';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
-export const LOGIN_PAGE_TITLE = 'Login — AchaLocal';
+export const LOGIN_PAGE_TITLE = `Login — ${BRAND_NAME}`;
 
 export const LOGIN_NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { label: 'início', icon: 'home', path: AppPaths.home },
@@ -13,7 +14,7 @@ export const PASSWORD_MAX_LENGTH = 64;
 export const LOGIN_TIMEOUT_MS = 30_000;
 
 export const LOGIN_HEADING = 'Acesse sua conta';
-export const LOGIN_SUBHEADING = 'Gerencie seus negócios no AchaLocal.';
+export const LOGIN_SUBHEADING = `Gerencie seus negócios no ${BRAND_NAME}`;
 
 export const EMAIL_LABEL = 'E-mail';
 export const PASSWORD_LABEL = 'Senha';

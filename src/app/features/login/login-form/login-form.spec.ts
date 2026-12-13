@@ -102,7 +102,8 @@ describe('LoginForm', () => {
   describe('apresentação e envio (US1)', () => {
     it('should render the heading, labelled fields and button', () => {
       expect(element.querySelector('h1')?.textContent?.trim()).toBe('Acesse sua conta');
-      expect(element.textContent).toContain('Gerencie seus negócios no AchaLocal.');
+      expect(element.textContent).toContain('Gerencie seus negócios no recomenda eu!');
+      expect(element.textContent).not.toContain('recomenda eu!.');
       expect(element.querySelector('mat-icon.heading-icon')?.getAttribute('data-mat-icon-name')).toBe(
         'login',
       );

@@ -102,7 +102,7 @@ describe('app routes', () => {
       saveValidSession();
       await harness.navigateByUrl('/dashboard');
       expect(routeTag()).toBe('app-dashboard-page');
-      expect(TestBed.inject(Title).getTitle()).toBe('Meus negócios — AchaLocal');
+      expect(TestBed.inject(Title).getTitle()).toBe('Meus negócios — recomenda eu!');
     });
 
     it('should redirect /excluir-negocio to /dashboard with a valid session', async () => {
@@ -154,7 +154,7 @@ describe('app routes', () => {
       await harness.navigateByUrl('/dashboard/edit');
       expect(routeTag()).toBe('app-business-edit-page');
       expect(routeHeading()).toBe('Editar negócio');
-      expect(TestBed.inject(Title).getTitle()).toBe('Editar negócio — AchaLocal');
+      expect(TestBed.inject(Title).getTitle()).toBe('Editar negócio — recomenda eu!');
     });
 
     it('should redirect /editar-negocio to /dashboard/edit', async () => {
@@ -321,7 +321,7 @@ describe('app routes', () => {
 
       expect(currentUrl()).toBe(pageUrl);
       expect(routeTag()).toBe('app-email-confirmation-page');
-      expect(TestBed.inject(Title).getTitle()).toBe('Confirmar e-mail — AchaLocal');
+      expect(TestBed.inject(Title).getTitle()).toBe('Confirmar e-mail — recomenda eu!');
       TestBed.inject(HttpTestingController).expectOne(apiUrl).flush(confirmedBody);
     });
 
@@ -389,7 +389,7 @@ describe('app routes', () => {
       await harness.navigateByUrl('/forgot-password');
 
       expect(routeTag()).toBe('app-password-recovery-page');
-      expect(TestBed.inject(Title).getTitle()).toBe('Recuperar senha — AchaLocal');
+      expect(TestBed.inject(Title).getTitle()).toBe('Recuperar senha — recomenda eu!');
     });
 
     it('should send a logged-in client to /dashboard', async () => {
@@ -461,7 +461,7 @@ describe('app routes', () => {
         expect(currentUrl()).toBe('/reset-password');
         expect(routeTag()).toBe('app-password-reset-page');
         expect(harness.routeNativeElement?.querySelector('form')).not.toBeNull();
-        expect(TestBed.inject(Title).getTitle()).toBe('Redefinir senha — AchaLocal');
+        expect(TestBed.inject(Title).getTitle()).toBe('Redefinir senha — recomenda eu!');
         expect(sessionStorage.getItem(AUTH_SESSION_STORAGE_KEY) !== null).toBe(hasSession);
         expectNoResetRequest();
       });
@@ -569,7 +569,7 @@ describe('app routes', () => {
   it('should render the landing page at the root', async () => {
     await harness.navigateByUrl('/');
     expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-landing-page');
-    expect(TestBed.inject(Title).getTitle()).toBe('AchaLocal — diretório local com IA');
+    expect(TestBed.inject(Title).getTitle()).toBe('recomenda eu! — diretório local com IA');
   });
 
   describe('business registration (/dashboard/new)', () => {
@@ -609,7 +609,7 @@ describe('app routes', () => {
       await harness.navigateByUrl('/dashboard/new');
       expect(routeTag()).toBe('app-business-registration-page');
       expect(routeHeading()).toBe('Novo negócio');
-      expect(TestBed.inject(Title).getTitle()).toBe('Novo negócio — AchaLocal');
+      expect(TestBed.inject(Title).getTitle()).toBe('Novo negócio — recomenda eu!');
     });
 
     it('should redirect /cadastrar-negocio to /dashboard/new', async () => {
@@ -630,7 +630,7 @@ describe('app routes', () => {
     await harness.navigateByUrl('/chatbot');
     expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-chatbot-page');
     expect(harness.routeNativeElement?.querySelector('app-chat-window')).not.toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe('Chatbot — AchaLocal');
+    expect(TestBed.inject(Title).getTitle()).toBe('Chatbot — recomenda eu!');
   });
 
   function findLink(text: string): HTMLAnchorElement | undefined {
@@ -643,7 +643,7 @@ describe('app routes', () => {
     await harness.navigateByUrl('/register');
     expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-register-page');
     expect(harness.routeNativeElement?.querySelector('app-register-form')).not.toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe('Cadastro — AchaLocal');
+    expect(TestBed.inject(Title).getTitle()).toBe('Cadastro — recomenda eu!');
   });
 
   it('should open /register from the landing "registrar" link', async () => {
@@ -664,7 +664,7 @@ describe('app routes', () => {
     await harness.navigateByUrl('/login');
     expect(harness.routeNativeElement?.tagName.toLowerCase()).toBe('app-login-page');
     expect(harness.routeNativeElement?.querySelector('app-login-form')).not.toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe('Login — AchaLocal');
+    expect(TestBed.inject(Title).getTitle()).toBe('Login — recomenda eu!');
   });
 
   it('should open /login from the landing "login" link', async () => {

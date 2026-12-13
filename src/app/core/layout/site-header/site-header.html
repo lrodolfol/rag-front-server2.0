@@ -2,8 +2,8 @@
   <mat-toolbar class="toolbar">
     <div class="container" [class.container--compact]="isCompact()">
       <a class="brand" [routerLink]="homeLink" (click)="scrollToTop()">
-        <mat-icon svgIcon="storefront" aria-hidden="true" />
-        AchaLocal
+        <img class="brand-logo" [src]="brandLogoPath" alt="" width="32" height="32" />
+        {{ brandName }}
       </a>
       <span class="spacer"></span>
       @if (!isCompact()) {

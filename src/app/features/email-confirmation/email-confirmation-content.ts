@@ -1,8 +1,9 @@
 /** Textos pt-BR e tempos da confirmação de e-mail (data-model §3, contracts/email-confirmation-ui.md). */
+import { BRAND_NAME } from '../../core/branding/brand';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
-export const EMAIL_CONFIRMATION_PAGE_TITLE = 'Confirmar e-mail — AchaLocal';
+export const EMAIL_CONFIRMATION_PAGE_TITLE = `Confirmar e-mail — ${BRAND_NAME}`;
 
 export const EMAIL_CONFIRMATION_TIMEOUT_MS = 15_000;
 export const EMAIL_CONFIRMATION_REDIRECT_DELAY_MS = 3_000;

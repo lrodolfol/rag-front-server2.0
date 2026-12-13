@@ -1,3 +1,4 @@
+import { BRAND_NAME } from '../../core/branding/brand';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
@@ -11,7 +12,7 @@ export const EMAIL_MAX_LENGTH = 254;
 export const REGISTRATION_TIMEOUT_IN_MILLISECONDS = 30_000;
 
 export const REGISTER_TITLE_TEXT = 'Crie sua conta';
-export const REGISTER_SUBTITLE_TEXT = 'Cadastre e gerencie seus negócios no AchaLocal.';
+export const REGISTER_SUBTITLE_TEXT = `Cadastre e gerencie seus negócios no ${BRAND_NAME}`;
 
 export const NAME_LABEL = 'Seu nome';
 export const EMAIL_LABEL = 'E-mail';

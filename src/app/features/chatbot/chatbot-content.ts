@@ -6,10 +6,10 @@ export const CHATBOT_NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { label: 'cadastrar', icon: 'add_business', path: AppPaths.registerBusiness },
 ];
 
-export const ASSISTANT_NAME = 'AchaLocalBot';
+export const ASSISTANT_NAME = 'RecomendaEuBot';
 export const ASSISTANT_STATUS_TEXT = 'online';
 
-export const WELCOME_TITLE = '👋 Olá! Eu sou o AchaLocalBot';
+export const WELCOME_TITLE = `👋 Olá! Eu sou o ${ASSISTANT_NAME}`;
 export const WELCOME_TEXT = 'Como posso ajudar você hoje? Digite sua pergunta abaixo.';
 
 export const SUGGESTIONS_LABEL = 'experimente:';
@@ -33,9 +33,9 @@ export const RATE_LIMIT_FALLBACK_TEXT =
 export const BLOCKED_HINT_TEXT =
   'Limite de mensagens atingido. Recarregue a página mais tarde para continuar.';
 
-export const TYPING_INDICATOR_LABEL = 'AchaLocalBot está digitando';
+export const TYPING_INDICATOR_LABEL = `${ASSISTANT_NAME} está digitando`;
 export const MESSAGE_INPUT_LABEL = 'Digite sua pergunta';
 export const SEND_BUTTON_LABEL = 'Enviar mensagem';
-export const CONVERSATION_LABEL = 'Conversa com o AchaLocalBot';
+export const CONVERSATION_LABEL = `Conversa com o ${ASSISTANT_NAME}`;
 
 export const WHATSAPP_INVITE_TEXT = 'Continue suas perguntas pelo WhatsApp:';

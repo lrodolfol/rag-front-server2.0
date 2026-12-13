@@ -18,7 +18,7 @@ describe('toWhatsAppContact', () => {
 });
 
 describe('WHATSAPP_CONTACT', () => {
-  it('should expose the Acha Local number and its derived values', () => {
+  it('should expose the recomenda eu! number and its derived values', () => {
     expect(WHATSAPP_CONTACT).toEqual({
       countryCode: '55',
       nationalNumber: '3591743986',

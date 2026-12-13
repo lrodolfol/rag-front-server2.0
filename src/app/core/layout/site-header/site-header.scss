@@ -34,8 +34,11 @@
   white-space: nowrap;
   flex-shrink: 0;
 
-  mat-icon {
-    color: var(--app-color-primary);
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
   }
 }
 

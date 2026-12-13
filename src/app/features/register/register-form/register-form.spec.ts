@@ -78,7 +78,8 @@ describe('RegisterForm', () => {
   describe('apresentação e envio (US1)', () => {
     it('should render the title, subtitle, labelled fields, hint and button', () => {
       expect(element.querySelector('h1')?.textContent?.trim()).toBe('Crie sua conta');
-      expect(element.textContent).toContain('Cadastre e gerencie seus negócios no AchaLocal.');
+      expect(element.textContent).toContain('Cadastre e gerencie seus negócios no recomenda eu!');
+      expect(element.textContent).not.toContain('recomenda eu!.');
       const labels = Array.from(element.querySelectorAll('mat-label')).map((label) =>
         label.textContent?.trim(),
       );

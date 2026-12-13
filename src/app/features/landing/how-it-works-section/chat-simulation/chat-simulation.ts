@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
+import { BRAND_NAME } from '../../../../core/branding/brand';
 import { ChatMessage } from '../../models/chat-message';
 
 @Component({
@@ -11,4 +12,5 @@ import { ChatMessage } from '../../models/chat-message';
 })
 export class ChatSimulation {
   readonly messages = input.required<readonly ChatMessage[]>();
+  protected readonly brandName = BRAND_NAME;
 }

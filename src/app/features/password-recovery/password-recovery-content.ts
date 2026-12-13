@@ -1,9 +1,10 @@
 /** Textos pt-BR, tempos e limites da recuperação de senha (contracts/password-recovery-ui.md). */
+import { BRAND_NAME } from '../../core/branding/brand';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
-export const PASSWORD_RECOVERY_PAGE_TITLE = 'Recuperar senha — AchaLocal';
-export const PASSWORD_RESET_PAGE_TITLE = 'Redefinir senha — AchaLocal';
+export const PASSWORD_RECOVERY_PAGE_TITLE = `Recuperar senha — ${BRAND_NAME}`;
+export const PASSWORD_RESET_PAGE_TITLE = `Redefinir senha — ${BRAND_NAME}`;
 
 /** Vale para as duas telas. */
 export const PASSWORD_REQUEST_TIMEOUT_MS = 15_000;

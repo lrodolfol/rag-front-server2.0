@@ -1,8 +1,9 @@
+import { BRAND_NAME } from '../../core/branding/brand';
 import { HeaderAction } from '../../core/layout/header-action';
 import { NavigationItem } from '../../core/layout/navigation-item';
 import { AppPaths } from '../../core/routing/app-paths';
 
-export const DASHBOARD_PAGE_TITLE = 'Meus negócios — AchaLocal';
+export const DASHBOARD_PAGE_TITLE = `Meus negócios — ${BRAND_NAME}`;
 
 export const DASHBOARD_NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { label: 'Testar Chatbot', icon: 'chat', path: AppPaths.chatbot },

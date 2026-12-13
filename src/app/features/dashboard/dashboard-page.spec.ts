@@ -283,7 +283,7 @@ describe('DashboardPage', () => {
 
       const header = element.querySelector('app-site-header') as HTMLElement;
       const brand = header.querySelector<HTMLAnchorElement>('a.brand');
-      expect(brand?.textContent).toContain('AchaLocal');
+      expect(brand?.textContent).toContain('recomenda eu!');
       expect(brand?.getAttribute('href')).toBe('/');
 
       const links = Array.from(header.querySelectorAll<HTMLAnchorElement>('a[mat-button]'));

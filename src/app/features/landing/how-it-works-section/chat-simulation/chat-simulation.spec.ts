@@ -38,4 +38,10 @@ describe('ChatSimulation', () => {
     expect(answer).toContain('(11) 99999-0000');
     expect(element.querySelector('img')).toBeNull();
   });
+
+  it('should show the new brand in the simulation header', () => {
+    const header = element.querySelector('.panel-header')?.textContent ?? '';
+    expect(header).toContain('recomenda eu! · chatbot');
+    expect(header).not.toContain('AchaLocal');
+  });
 });

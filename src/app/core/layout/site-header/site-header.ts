@@ -9,6 +9,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { BRAND_LOGO_PATH, BRAND_NAME } from '../../branding/brand';
 import { AppPaths, toRouterLink } from '../../routing/app-paths';
 import { HeaderAction, HeaderActionId } from '../header-action';
 import { NavigationItem } from '../navigation-item';
@@ -35,6 +36,8 @@ const COMPACT_HEADER_QUERY = '(max-width: 599.98px)';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SiteHeader {
+  protected readonly brandName = BRAND_NAME;
+  protected readonly brandLogoPath = BRAND_LOGO_PATH;
   private readonly viewportScroller = inject(ViewportScroller);
   private readonly breakpointObserver = inject(BreakpointObserver);
 
